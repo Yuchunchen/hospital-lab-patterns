@@ -4,6 +4,21 @@ Chronological log of pattern catalog changes. Newest entries on top.
 
 ---
 
+## 2026-11-25 — ALP 玉里新版參考值起日 2025-06-04 → 2025-05-23（依 HIS 設定）
+
+- 作者：claude（Claude 桌面對話連結 VHYL，Cowork 模式；SOP C machine-specific）
+- 變更：修改
+- 範圍：catalog（單一 entry：ALP 的 vhyl 第二筆 refHistory）
+- 測試 ID：ALP
+- 原因：YC 2026-11-24 在 viewer 看到一位男性最近一次 ALK-P「不該標卻標」。追查時經中榮資料庫 launcher 查 HIS 參考值設定表 `OPDUSR.EXMLIMT`（L2，只讀設定），發現玉里新版參考值的生效日是 2025-05-23，catalog 記的是 2025-06-04（2026-06-24 time-dim rescan 以 30 位病人報告的「首見日」推定）。2025-05-23～06-03 的報告因此被套舊值（男 40–129、女 35–104）。
+- 內容：`validFrom:'2025-06-04'` → `'2025-05-23'`，`source` 改寫為 HIS 設定來源。上下限未改：HIS 設定為男 50–116、女 46–122、不分年齡，與 catalog 原值一致；opdweb 報告原文（2026-11-24 一筆男性報告）印 `(M:50-116,F:46-122 U/L)`，亦一致。
+- 驗證：`resolveRef('ALP','vhyl',…)` 實跑（真實檔，非 sandbox mount）— 2025-05-22 男→{40,129}、2025-05-23 男→{50,116}、2025-05-30 女→{46,122}、115/11/24 男→{50,116}、2024-01-01 女→{35,104}；vhtt 不受影響→{34,104}。`npm run validate` 通過。
+- **原始問題未解決**：YC 看到的那筆誤標沒有重現。11/24 門診近兩個月有 ALK-P 的兩位男性，一位 62.1（任何一組範圍都不會標）、一位 43.2（男性下限 50，標藍與 HIS 一致，且報告時間晚於 YC 回報）。唯一符合「多標」方向的假設是該台 viewer 院別設成 vhtt（34–104，男性 105–116 會被標紅）；未驗證。YC 2026-11-25 決定先不追，下次遇到再截圖。
+- **未動（待查）**：catalog 另有 17 筆 `validFrom:'2025-06-04'`（同批 time-dim rescan 的玉里生化項目），很可能有相同的起日誤差；本次只查了 ALP 的 HIS 設定，其他未查證、未改。
+- 另記：HIS 設定男性上限 116 低於女性 122，是 HIS 原值，是否檢驗科填反待 YC 決定要不要問。
+- 影響：working tree 有改動，**未 commit、未 push、未 release**。需由 Claude Code 跑 release（重產 `dist/patterns.json`）後，viewer、reporter 各跑 sync-patterns；reporter 三個 HTML 都會有 diff。push 之前 viewer 線上仍讀舊的 dist。
+- 後續（Claude Code，vhyl，2026-11-25）：已跑 `npm run release`（validate 通過、`dist/patterns.json` 重產，ALP vhyl 新版 `validFrom` 為 2025-05-23）、`npm run test:refhistory` 33 項通過；viewer、reporter 已各跑 sync-patterns；三個 repo 分別 commit。
+
 ## 2026-11-10 — 規則檔改名 AGENTS.md，CLAUDE.md 改為匯入
 
 - 作者：claude（Claude 桌面對話連結 VHYL；YC 2026-11-10 指示由 Claude 完成）

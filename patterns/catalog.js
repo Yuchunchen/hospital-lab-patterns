@@ -233,7 +233,7 @@ const CATALOG = [
       { machine:'*', refLo:34, refHi:130, validFrom:'1900-01-01', source:'migration 起點 — universal ref 既有值' },
       { machine:'vhtt', refLo:34, refHi:104, validFrom:'1900-01-01', source:'time-dim rescan 2026-06-24 cohort(19pt)確認穩定單版 2020→2026 未改;原 2026-05-28 觸發日修為 migration base — see docs/cross-reference-vhtt-2026-05-28.md' },
       { machine:'vhyl', refLo:35, refHi:129, refLoM:40, refHiM:129, refLoF:35, refHiF:104, validFrom:'1900-01-01', source:'auto-crawl time-version 玉里舊 ref([病歷號] 實掃 2024-08~2025-04-15);真正起始未知,用 1900 作 migration base' },
-      { machine:'vhyl', refLo:46, refHi:122, refLoM:50, refHiM:116, refLoF:46, refHiF:122, validFrom:'2025-06-04', source:'time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;30pt（full cohort）;前單掃 [病歷號] 誤為 2025-09-22)' },
+      { machine:'vhyl', refLo:46, refHi:122, refLoM:50, refHiM:116, refLoF:46, refHiF:122, validFrom:'2025-05-23', source:'HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200／RTALKP,BEGINDATE 20250523;2026-11-25 經中榮資料庫 L2 查證,男50-116／女46-122 與設定一致);原 time-dim rescan 2026-06-24 以報告首見日 2025-06-04 為起日,改為 HIS 設定生效日' },
     ] },
 
   { id:'TBIL',

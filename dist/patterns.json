@@ -1,6 +1,6 @@
 {
   "version": "0.4.0",
-  "synced_at": "2026-11-05T10:40:16.007Z",
+  "synced_at": "2026-11-25T09:42:20.191Z",
   "catalog": [
     {
       "id": "WBC",
@@ -669,8 +669,8 @@
           "refHiM": 116,
           "refLoF": 46,
           "refHiF": 122,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;30pt（full cohort）;前單掃 [病歷號] 誤為 2025-09-22)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200／RTALKP,BEGINDATE 20250523;2026-11-25 經中榮資料庫 L2 查證,男50-116／女46-122 與設定一致);原 time-dim rescan 2026-06-24 以報告首見日 2025-06-04 為起日,改為 HIS 設定生效日"
         }
       ]
     },
