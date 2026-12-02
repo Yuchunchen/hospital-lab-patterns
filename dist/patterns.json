@@ -1,6 +1,6 @@
 {
   "version": "0.4.0",
-  "synced_at": "2026-11-25T09:42:20.191Z",
+  "synced_at": "2026-12-02T00:37:50.395Z",
   "catalog": [
     {
       "id": "WBC",
@@ -380,8 +380,8 @@
           "machine": "vhyl",
           "refLo": 6.4,
           "refHi": 8.3,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111100／RTTP,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhtt",
@@ -430,8 +430,8 @@
           "machine": "vhyl",
           "refLo": 3.5,
           "refHi": 5.2,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111100／RTALB,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhtt",
@@ -489,15 +489,15 @@
           "machine": "vhyl",
           "refLo": 11,
           "refHi": 34,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里 GOT v2(2025-06-24→2025-12-26)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200／RTGOT,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里 GOT v2(2025-06-24→2025-12-26);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhyl",
           "refLo": 5,
           "refHi": 34,
-          "validFrom": "2026-02-02",
-          "source": "time-dim rescan 2026-06-24 玉里 GOT v3(2026-02-02→;30pt full cohort;原誤標 2026-03-31)"
+          "validFrom": "2026-01-19",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200／RTGOT,BEGINDATE 20260119;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里 GOT v3(2026-02-02→;30pt full cohort;原誤標 2026-03-31);起日由報告首見日 2026-02-02 改為 HIS 設定生效日"
         }
       ]
     },
@@ -556,8 +556,8 @@
           "refHi": 45,
           "refHiM": 45,
           "refHiF": 34,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200／RTGPT,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01;HIS 原文 M:<45,F:<34);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         }
       ]
     },
@@ -613,8 +613,8 @@
           "refHi": 55,
           "refHiM": 55,
           "refHiF": 38,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 r-GT(M<55,F<38;earliest 2025-06-16;30pt full cohort)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111612／RTRGT,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01;HIS 原文 M:<55,F:<38);原 time-dim rescan 2026-06-24 玉里新 r-GT(M<55,F<38;earliest 2025-06-16;30pt full cohort);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         }
       ]
     },
@@ -710,8 +710,8 @@
           "machine": "vhyl",
           "refLo": 0.2,
           "refHi": 1.2,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200／RTBILT,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhtt",
@@ -758,8 +758,8 @@
           "machine": "vhyl",
           "refLo": 0,
           "refHi": 0.5,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200／RTBILD,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhtt",
@@ -854,8 +854,8 @@
           "refHi": null,
           "refLoM": 40,
           "refLoF": 50,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111617／RTHDLC,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01;HIS 原文 M:>40,F:>50);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhtt",
@@ -993,8 +993,8 @@
           "machine": "vhyl",
           "refLo": 74,
           "refHi": 100,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90121701、90131199／RTGLU,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         }
       ]
     },
@@ -1099,8 +1099,8 @@
           "refLoF": 7,
           "refHiF": 18.7,
           "ageMax": 49,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 BUN <50y(earliest 2025-06-04;原誤標 2026-03-31)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111100、90111101／RTBUN,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01;HIS 數值欄不分年齡,分齡依原文);原 time-dim rescan 2026-06-24 玉里新 BUN <50y(earliest 2025-06-04;原誤標 2026-03-31);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhyl",
@@ -1111,8 +1111,8 @@
           "refLoF": 9.8,
           "refHiF": 20.1,
           "ageMin": 50,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 BUN >=50y(earliest 2025-06-04;原誤標 2026-03-31)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111100、90111101／RTBUN,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01;HIS 數值欄不分年齡,分齡依原文);原 time-dim rescan 2026-06-24 玉里新 BUN >=50y(earliest 2025-06-04;原誤標 2026-03-31);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         }
       ]
     },
@@ -1232,8 +1232,8 @@
           "refHiM": 1.2,
           "refLoF": 0.5,
           "refHiF": 1,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111100／RTCREAT,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         }
       ]
     },
@@ -1294,8 +1294,8 @@
           "refHiM": 7.7,
           "refLoF": 2.5,
           "refHiF": 6.2,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200、90111208／RTUA,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         }
       ]
     },
@@ -1580,8 +1580,8 @@
           "machine": "vhyl",
           "refLo": 8.4,
           "refHi": 10.2,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111100／RTCA,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;原誤標 2026-03-31;30pt（full cohort）);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhtt",
@@ -1746,8 +1746,8 @@
           "refHiM": 175,
           "refLoF": 50,
           "refHiF": 170,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 Fe(M65-175,F50-170;earliest 2025-07-17;30pt iron-panel 增強 parser)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111400／RTFE,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 Fe(M65-175,F50-170;earliest 2025-07-17;30pt iron-panel 增強 parser);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         }
       ]
     },
@@ -1799,8 +1799,8 @@
           "refHiM": 485,
           "refLoF": 119,
           "refHiF": 410,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 TIBC(M135-485,F119-410;earliest 2025-07-17;30pt;原誤標 2026-06-01)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 90111400／RTTIBC,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01;HIS 數值欄 M135-415,F120-480 與原文 M:135-485,F:119-410 不一致,上下限依原文未改,待問檢驗科);原 time-dim rescan 2026-06-24 玉里新 TIBC(M135-485,F119-410;earliest 2025-07-17;30pt;原誤標 2026-06-01);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         },
         {
           "machine": "vhtt",
@@ -2081,8 +2081,8 @@
           "machine": "vhyl",
           "refLo": 0.89,
           "refHi": 8.78,
-          "validFrom": "2025-06-04",
-          "source": "time-dim rescan 2026-06-24 玉里新 AFP(0.89-8.78;earliest 2025-06-17;30pt;原誤標 2026-06-10)"
+          "validFrom": "2025-05-23",
+          "source": "HIS OPDUSR.EXMLIMT 設定(PFKEY 91141314／RTRADI01,BEGINDATE 20250523;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01);原 time-dim rescan 2026-06-24 玉里新 AFP(0.89-8.78;earliest 2025-06-17;30pt;原誤標 2026-06-10);起日由報告首見日 2025-06-04 改為 HIS 設定生效日"
         }
       ]
     },

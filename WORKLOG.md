@@ -4,6 +4,24 @@ Chronological log of pattern catalog changes. Newest entries on top.
 
 ---
 
+## 2026-12-02 — 玉里 refHistory 起日依 HIS 設定表校正（17 筆 2025-06-04 → 2025-05-23；GOT 第三版 2026-02-02 → 2026-01-19）
+
+- 作者：claude（Claude Code，vhyl；依 Cowork 2026-12-02 的 `TASK_BRIEF_vhyl_refhistory_his_validfrom`）
+- 變更：修改
+- 範圍：catalog（17 個 entry 的 vhyl refHistory 共 18 筆，只動 `validFrom` 與 `source`）＋ runtime-snapshot（`dist/patterns.json` 重產）
+- 測試 ID：TP、Albumin、GOT（第二、三版）、GPT、RGT、TBIL、DBIL、HDLC、GluAC、BUN（<50 歲、≥50 歲兩筆）、CREAT、UA、Ca、Fe、TIBC、AFP
+- 原因：2026-11-25 ALP 改起日時留下「另有 17 筆 `validFrom:'2025-06-04'` 未查」。Cowork 2026-12-02 以中榮資料庫任務 `vhyl-lab-reflimit-all-v01`（L2，只讀設定表 `OPDUSR.EXMLIMT`，1,469 列）查核：這 16 個項目的新版設定 `BEGINDATE` 都是 20250523、舊版 `ENDDATE` 20250522；GOT 第三版 `BEGINDATE` 20260119。原起日是 2026-06-24 time-dim rescan 以病人報告首見日推定，2025-05-23～06-03（GOT 第三版為 2026-01-19～02-01）的玉里報告因此被套前一版參考值。
+- 內容：A. 17 筆 `validFrom:'2025-06-04'` → `'2025-05-23'`；B. GOT 第三版 `'2026-02-02'` → `'2026-01-19'`；C. 18 筆 `source` 改為 `HIS OPDUSR.EXMLIMT 設定(PFKEY …,BEGINDATE …;2026-12-02 中榮資料庫 vhyl-lab-reflimit-all-v01…)`，原 source 全文接在後面。上下限（含 M／F、年齡分層）一律未動；vhtt 與 `*` 各筆未動。
+- 驗證：`npm run validate` 通過（93 catalog · 65 viewer · 41 reporter）；`npm run release` 重產 `dist/patterns.json`；`npm run test:refhistory` 33 項通過。catalog 中 vhyl 的 `validFrom` 筆數：1900-01-01 35 筆、2025-05-23 18 筆（ALP 1＋本次 17）、2026-01-19 1 筆、2025-06-04 0 筆；GOT 三筆依序 1900-01-01、2025-05-23、2026-01-19。`git diff` 的 catalog.js 為 18 行對 18 行，去掉 `validFrom` 與 `source` 後逐行相同；vhyl 上下限欄位與非 vhyl refHistory 的雜湊修改前後相同。用真實檔跑 `resolveRef`（vhyl）：TP 2025-05-22→{6.6,8.7}、2025-05-23→{6.4,8.3}；CREAT 2025-05-30 女→{0.5,1}；Fe 2025-05-25 男→{65,175}；BUN 2025-05-25 45 歲男→{8.9,20.6}、60 歲女→{9.8,20.1}；GOT 2026-01-18→{11,34}、2026-01-19 與 01-25→{5,34}；AFP 2025-05-23 下限 0.89；民國年 114/05/23、115/01/19 與西元同結果。vhtt 16 個項目 × 8 個日期 × 性別 × 年齡共 1,152 組結果，修改前後雜湊相同。
+- 邊界值查核（只查不改，待 YC 決定）：viewer `report.js` `valueStyle` 與 `dashboard.js` 都是 `n > hi` 才標高、`n < lo` 才標低（嚴格不等號）。
+  - GPT（HIS 原文 M:<45,F:<34，catalog `refHiM:45`／`refHiF:34`）：差一個邊界值。男 45、女 34 剛好等於上限時 viewer 不標，HIS 會標。
+  - RGT（HIS 原文 M:<55,F:<38，catalog 55／38）：差一個邊界值，男 55、女 38 同上。
+  - HDLC（HIS 原文 M:>40,F:>50，catalog `refLoM:40`／`refLoF:50`）：差一個邊界值。男 40、女 50 剛好等於下限時 viewer 不標，HIS 會標低。
+  - PSA（catalog `refHi:4`，HIS ≤4.0）、CA125（catalog `refHi:35`，HIS ≤35）：一致，剛好 4.0／35 兩邊都不標。
+- 未動（待 YC 決定）：TIBC 的 HIS 數值欄（男 135–415、女 120–480）與同列原文（M:135-485,F:119-410）不一致，catalog 依原文，值未改，待問檢驗科。CD4 在 HIS 有參考值（292–1366 cells/µL，2024-10-01 起），catalog 沒有，未加。Aluminum、FreeCa、UIBC 在 HIS 沒找到對應設定，未核對。
+- 查核的其他結果（Cowork brief 所載，本次未重查）：WBC、RBC、Hb、HCT、MCV、Platelet、CHOL、TG、LDL、HbA1c、Na、K、Cl、P、Mg、TSAT、Ferritin、iPTH、VitB12、FolicAcid、TSH、FreeT4、CEA、CA199、UACR、UPCR 與 HIS 現行設定一致；2026 年的 HIS 設定異動都不是 catalog 判讀上下限的項目。
+- 影響：只影響玉里 2025-05-23～06-03 這 16 個項目、以及 2026-01-19～02-01 GOT 的標色；台東不受影響。viewer、reporter 已各跑 sync-patterns 並 commit。**未 push**（連同 2026-11-25 ALP 的 commit）；push 之前 viewer 線上仍讀舊的 `dist/patterns.json`。2026-11-25「分工規則改版」的 docs 改動仍在 working tree、未 commit，本次未動。
+
 ## 2026-11-25 — ALP 玉里新版參考值起日 2025-06-04 → 2025-05-23（依 HIS 設定）
 
 - 作者：claude（Claude 桌面對話連結 VHYL，Cowork 模式；SOP C machine-specific）
