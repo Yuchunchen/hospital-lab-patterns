@@ -7,7 +7,7 @@
 帳號設定沒同步、或要在新機器快速重建環境，這份檔案就是 single source of
 truth。修改 project instructions 後**請同步更新本檔**，才不會 drift。
 
-**最後同步：** 2026-11-25（分工規則改版：Cowork 只思考、寫 TASK_BRIEF、同步 Notion，所有執行歸 Claude Code；本檔 2026-12-02 才依 Cowork UI 現行全文補上。「沒開立判定原則」一段與結尾一行 UI 現行全文沒有、git 正本保留，兩台待重貼）
+**最後同步：** 2026-12-02（加例外：HIS 設定表查詢 L0–L2、只讀設定，可在 Cowork 執行；兩台 Cowork UI 待依本檔重貼，§1.0 paste 追蹤重置 ⏳。「沒開立判定原則」一段與結尾一行 UI 原本沒有、git 正本保留）
 
 ---
 
@@ -29,7 +29,7 @@ All public on github.com/Yuchunchen.
 2. 改程式碼後立刻更新 WORKLOG.md
 3. git push 之前先問我
 4. 跨 repo 副作用主動提醒（patterns 改 → viewer/reporter re-sync）
-5. Cowork 不動手改 repo。需要改程式、跑查詢或開院內網站時，產出一段可直接貼給 Claude Code 的指示（見 Modes），不在 Cowork 自己做。
+5. Cowork 不動手改 repo。需要改程式、跑查詢或開院內網站時，產出一段可直接貼給 Claude Code 的指示（見 Modes），不在 Cowork 自己做。唯一可在 Cowork 直接執行的是 HIS 設定表查詢（L0–L2、只讀設定、不涉及病人資料；見 Modes 的例外）。
 6. TASK_BRIEF_xxx.md 執行完成後改名加 _done 後綴（變 TASK_BRIEF_xxx_done.md），表示已歸檔；改名動作在最後一個 commit 同一輪做掉。
 7. Notion 的「🛠 開機 SOP (vhyl ↔ vhtt 共用)」page 是 vhtt / vhyl 共用的儀表板入口（URL 在 PROJECT_CONTEXT § 10）。每次 session 開始時讀一次，把 TASK_BRIEF Dashboard 當當前 TODO 來源（優先於翻 docs/task-briefs/ 目錄）。每次有 brief 新增、改名 _done、順序調整、依賴變動，Claude 主動同步 Notion（時序：git push 成功之後才寫 Notion；push 在 Claude Code 完成，YC 告知或 Cowork 從 GitHub main 確認後才寫；Notion 寫失敗不擋 push，但要在回應內明示「Notion 沒更到」）。Notion 為單向投影（one-way projection）：狀態一律先改 git 端（檔名 / brief / WORKLOG），Notion 只反映、不作為直接編輯的真相來源；git 與 Notion 不一致時以 git 為 canonical。
 
@@ -44,15 +44,21 @@ All public on github.com/Yuchunchen.
 ## Modes（分工標準 = 要不要碰程式、git、院內系統；2026-11-25 YC 裁定，取代原「影響範圍 blast radius」標準）
 
 - Cowork (this app) — 只做三件事：思考與設計、寫 TASK_BRIEF.md、同步 Notion。
-  不改 repo 檔案、不跑 git、不開院內網站（ernode / opdweb）、不跑 HIS 查詢、
-  不要求連接本機資料夾。需要動手時，產出一段可直接貼給 Claude Code 的指示
+  不改 repo 檔案、不跑 git、不開院內網站（ernode / opdweb）、不跑 HIS 查詢
+  （HIS 設定表查詢除外，見下方例外）、不要求連接本機資料夾。需要動手時，產出一段可直接貼給 Claude Code 的指示
   （含目標、要改的檔、成功標準、驗證方式）。
 - Claude Code（院內桌機，從 workspace root 啟動）— 所有執行：
   改程式（不分大小半徑，含單一 catalog entry）、WORKLOG、git 操作、release、
   sync-patterns、pattern-learning 的 live-fetch（ernode / opdweb）、
-  中榮資料庫查詢（Claude Code 自行 cd 切換）。
+  中榮資料庫查詢（L3 病人層查詢一律在此；Claude Code 自行 cd 切換）。
 - 例外：Claude Code 無法使用瀏覽器開院內網站時，live-fetch 暫時回到 Cowork，
   並在回覆中明示「本次在 Cowork 執行」。此例外待 Claude Code 瀏覽器路徑驗證後檢討。
+- 例外（YC 2026-12-02 裁定）：HIS 設定表查詢（L0–L2、只讀設定、不涉及病人資料，例如 `OPDUSR.EXMLIMT` 參考值設定）
+  可以在 Cowork 直接執行，走中榮資料庫 launcher 完整流程
+  （register → check → triage → prepare → run → collect）並寫該專案的 log；
+  回覆中明示「本次在 Cowork 執行」。查詢結果只用來比對與寫 brief，
+  改 catalog、WORKLOG、git 仍在 Claude Code。L3（病人層）查詢、
+  ernode／opdweb live-fetch 不在此例外內。
 - 該在哪邊做有疑義 → 規則 #12，先問。
 
 ## Pattern-learning trigger（live-fetch SOP）
@@ -81,6 +87,7 @@ session。細節見 PROJECT_CONTEXT.md § 9 SOP C。
 
 參考值的生效日以 HIS 設定表 `OPDUSR.EXMLIMT` 的 BEGINDATE 為準（經中榮資料庫
 launcher 的 L2 查詢取得，只讀設定、不涉及病人資料），優先於「報告首見日」推定。
+這類設定表查詢可在 Cowork 執行（見 Modes 的例外）；依查詢結果改 catalog 仍在 Claude Code。
 
 預設：opsid = A123456789；Claude in Chrome 已連線（院內網站的「一律允許」由 YC
 在擴充功能設定一次）。
@@ -154,6 +161,7 @@ Follow these instructions when working in this project.
 | 2026-05-19(addendum 3) | 加 Glossary 區明確化 session/thread/對話 互通 vs 階段/段落 vs 機器 三層詞彙;SOP J 重新命名「End thread」(原 End session),觸發語擴成「結束 thread/session/對話」/「準備開新 thread/session」/「這個對話收掉」;新增思考規則 #12「混淆時詢問」作為 catch-all。對應 PROJECT_CONTEXT § 12 Glossary + Trigger 對照表更新。 |
 | 2026-06-04 | Modes 段改寫:分工標準從「思考 vs 實作」改為「影響範圍 blast radius」(小半徑=單 repo/單檔/單 entry 可在 Cowork;大半徑=跨 repo/多檔/schema → Claude Code;git 一律不在 Cowork)。修正文件描述與實踐落差(SOP A pattern learning 本來就在 Cowork 改 catalog)。同邏輯對齊 PROJECT_CONTEXT § 1.5 機器分工。規則 #7 加 Notion 單向投影條款(git 為 canonical)。來源:2026-06-04 Cowork 全程回顧 session。 |
 | 2026-11-25 | 分工規則改版（YC 裁定）:規則 #5 改為「Cowork 不動手改 repo」;規則 #7 加 push 在 Claude Code 完成後才寫 Notion;規則 #8 改為以 GitHub main 核對;Modes 段分工標準由「影響範圍 blast radius」改為「要不要碰程式、git、院內系統」,加 live-fetch 例外;Pattern-learning trigger 改在 Claude Code 啟動,Cowork 只回可貼的指示;加「參考值生效日以 HIS `OPDUSR.EXMLIMT` BEGINDATE 為準」;Session 切換 SOP 的 git／改檔步驟歸 Claude Code。本檔內文 2026-12-02 由 Claude Code 依 YC 提供的 Cowork UI 現行全文補上(11/25 當時未寫入)。UI 現行全文缺「沒開立判定原則(2026-06-24)」一段與結尾「Follow these instructions…」一行,git 正本保留這兩處,是否刪除待 YC 決定。 |
+| 2026-12-02 | 加例外(YC 裁定):HIS 設定表查詢(L0–L2、只讀設定、不涉及病人資料,例 `OPDUSR.EXMLIMT`)可在 Cowork 直接執行,走中榮資料庫 launcher 完整流程並寫該專案 log,回覆明示「本次在 Cowork 執行」;改 catalog、WORKLOG、git 仍在 Claude Code;L3 查詢與 ernode／opdweb live-fetch 不在例外內。改動:規則 #5、Modes 的 Cowork 段、Claude Code 段與新增一條例外、參考值生效日一段。 |
 
 ## 若改了 Cowork UI 的規則
 

@@ -8,6 +8,23 @@
 
 ---
 
+## 2026-12-02 — 分工例外：HIS 設定表查詢可在 Cowork 執行
+
+**範圍**: process（工具分工的一項例外）
+
+**動機**: YC 2026-12-02 在 Cowork 對話中裁定「這裡跑，並改分工規則」。當次已在 Cowork 經 Desktop Commander 呼叫中榮資料庫 launcher 完成 `vhyl-lab-reflimit-all-v01`（L2，只讀 `OPDUSR.EXMLIMT`），結果用來寫 `TASK_BRIEF_vhyl_refhistory_his_validfrom`。裁定理由 YC 未另述。
+
+**變動**:
+- 2026-11-25 的分工是「中榮資料庫查詢一律在 Claude Code」。增加一項例外：HIS 設定表查詢（L0–L2、只讀設定、不涉及病人資料，例如 `OPDUSR.EXMLIMT` 參考值設定）可以在 Cowork 直接執行。
+- 例外的邊界：等級上限 L2；只讀設定、不含病人資料；走 launcher 完整流程（register → check → triage → prepare → run → collect）並寫中榮資料庫專案的 log，回覆中明示「本次在 Cowork 執行」；查詢結果只用來比對與寫 brief，改 catalog、WORKLOG、git 仍在 Claude Code。
+- 不在例外內：L3（病人層）查詢、ernode／opdweb live-fetch，仍在 Claude Code。
+- 改動的檔：`docs/cowork-project-instructions.md`（規則 #5、Modes、參考值生效日一段、維護紀錄）、`PROJECT_CONTEXT.md`（§ 0、§ 1.5、§ 5、§ 9 SOP C／C-crawl）、`docs/sop-cowork-guide.md`、`docs/sop-claude-code-guide.md`。
+- 同日補記：2026-11-25 分工改版的 5 個文件當時留在 working tree 沒有 commit，`cowork-project-instructions.md` 當時也沒有寫入；2026-12-02 依 YC 提供的 Cowork UI 現行全文補上後一併 commit（`ff0d85b`）。
+
+**Process implication**: 「參考值是否最新」這類問題可以在 Cowork 一次查完並寫成 brief，不必先切到 Claude Code 查詢再回來。`cowork-project-instructions.md` 改了，**兩台 Cowork UI 待重貼，Notion § 1.0 paste 追蹤待重置 ⏳**（由 Cowork 更新）。
+
+---
+
 ## 2026-11-25 — 分工改版：Cowork 只思考與同步 Notion，所有執行歸 Claude Code；參考值生效日以 HIS 設定為準
 
 **範圍**: process（工具分工標準 + SOP 觸發位置 + SOP C／C-crawl 資料來源順序）

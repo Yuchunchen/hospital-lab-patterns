@@ -4,6 +4,23 @@ Chronological log of pattern catalog changes. Newest entries on top.
 
 ---
 
+## 2026-12-02 — 分工例外：HIS 設定表查詢可在 Cowork 執行（並補齊 11/25 分工改版的文件）
+
+- 作者：claude（Claude Code，vhyl；依 Cowork 2026-12-02 的 `TASK_BRIEF_cowork_his_setting_query_rule`，YC 同日裁定）
+- 變更：修改
+- 範圍：docs（工作流規則；未改任何 pattern、manifest 或程式）
+- 檔案：docs/cowork-project-instructions.md、PROJECT_CONTEXT.md、docs/sop-cowork-guide.md、docs/sop-claude-code-guide.md、docs/workflow-changelog.md
+- 原因：2026-11-25 的分工是「中榮資料庫查詢一律在 Claude Code」。YC 2026-12-02 在 Cowork 對話中裁定增加例外，當次已在 Cowork 完成 `vhyl-lab-reflimit-all-v01`（L2，只讀 `OPDUSR.EXMLIMT`）。
+- 內容：
+  - 例外：HIS 設定表查詢（L0–L2、只讀設定、不涉及病人資料）可在 Cowork 直接執行，走中榮資料庫 launcher 完整流程並寫該專案的 log，回覆明示「本次在 Cowork 執行」。邊界三條：等級上限 L2；只讀設定不含病人資料；改 catalog、WORKLOG、git 仍在 Claude Code。L3 查詢與 ernode／opdweb live-fetch 不在例外內。
+  - cowork-project-instructions.md：規則 #5、Modes 的 Cowork 段與 Claude Code 段、新增一條例外、參考值生效日一段；最後同步日期與維護紀錄各加一筆。
+  - PROJECT_CONTEXT：§ 0 加 2026-12-02 milestone；§ 1.5 工具分工表與新增例外一點；§ 5 Mode split 表；§ 9 SOP C、C-crawl 的查詢歸屬。SOP C 原寫「目前只在玉里查過 ALP 一項」，改為玉里已全表查核。
+  - sop-cowork-guide、sop-claude-code-guide：注意事項、能力表、快速參考卡。workflow-changelog 加一條。
+- 同日先做的一個 commit（`ff0d85b`）：11/25 分工改版的 5 個文件當時沒有 commit，`cowork-project-instructions.md` 當時沒有寫入；依 YC 2026-12-02 提供的 Cowork UI 現行全文補上。詳見下方 11/25 條目的「後續」。
+- 驗證（對照 brief 的測試清單，逐條讀改後的規則判定）：(1)「vhyl/ALP ref range 是否最新」→ 在 Cowork 查 EXMLIMT、在 Claude Code 改 catalog；(2)「vhyl/<chartno> ALP ref」（SOP C-crawl，要開 opdweb）→ 仍在 Claude Code；(3)「查某醫師門診病人的 ALP 結果」（L3）→ 仍在 Claude Code；(4) 改過的 md 相對連結檢查無失效。五個檔搜尋「中榮資料庫」，現行規則的說法一致；只有 workflow-changelog 2026-11-25 條目與 PROJECT_CONTEXT § 0 的 11/25 milestone 保留當時「一律在 Claude Code」的歷史記載。
+- 待 YC 決定：Cowork UI 現行全文沒有「沒開立判定原則（2026-06-24）」一段與結尾「Follow these instructions when working in this project.」一行，git 正本保留。要保留就依 git 正本重貼；要刪除請告知。
+- 影響：不需 release、不需 sync。`cowork-project-instructions.md` 已變，**兩台 Cowork UI 需依 git 正本重貼**；push 後由 Cowork 更新 Notion「開機 SOP」§ 1.0 paste 追蹤表（兩台設為 ⏳）與 Dashboard。
+
 ## 2026-12-02 — 玉里 refHistory 起日依 HIS 設定表校正（17 筆 2025-06-04 → 2025-05-23；GOT 第三版 2026-02-02 → 2026-01-19）
 
 - 作者：claude（Claude Code，vhyl；依 Cowork 2026-12-02 的 `TASK_BRIEF_vhyl_refhistory_his_validfrom`）

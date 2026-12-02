@@ -138,7 +138,8 @@ Claude Code = 雙手（實作、重構、git）
 | 設計討論、方案比較、寫 TASK_BRIEF 內容 | ✓ | |
 | 同步 Notion、複述狀態 | ✓ | |
 | 改程式與 catalog（不分大小）、WORKLOG | ✗ | ✓ |
-| ernode／opdweb live-fetch（Chrome）、中榮資料庫查詢 | ✗ | ✓ |
+| ernode／opdweb live-fetch（Chrome）、中榮資料庫 L3（病人層）查詢 | ✗ | ✓ |
+| HIS 設定表查詢（L0–L2、只讀設定、不含病人資料；2026-12-02 例外） | ✓ | ✓ |
 | git commit / push | ✗ | ✓ |
 | 跑 npm scripts、sync-patterns | ✗ | ✓ |
 | 讀 TASK_BRIEF 執行 | ✗ | ✓ |
@@ -256,4 +257,5 @@ Claude Code: Phase 1 — patterns repo 修改 → push
 │                                                      │
 │  不確定？先開 Cowork 討論，它會告訴你該切換。         │
 └──────────────────────────────────────────────────────┘
+（2026-12-02 例外：只讀的 HIS 設定表查詢 L0–L2 兩邊都可做；依結果改檔仍在 Claude Code）
 ```

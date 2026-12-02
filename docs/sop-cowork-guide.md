@@ -55,6 +55,11 @@
 - Cowork **不改** repo 內的檔案（2026-11-25 分工改版）：改程式不分大小、
   WORKLOG、ernode／opdweb live-fetch、中榮資料庫查詢都在 Claude Code 做；
   Cowork 只做思考設計、寫 TASK_BRIEF 的內容、同步 Notion
+- 例外（2026-12-02）：HIS 設定表查詢（L0–L2、只讀設定、不含病人資料，例如
+  `OPDUSR.EXMLIMT` 參考值設定）可以在 Cowork 直接執行，走中榮資料庫 launcher
+  完整流程並寫該專案的 log，回覆中明示「本次在 Cowork 執行」；查詢結果只用來
+  比對與寫 brief，改 catalog、WORKLOG、git 仍在 Claude Code。L3（病人層）查詢
+  與 ernode／opdweb live-fetch 不在例外內
 - 下方 SOP-CW2 的觸發語改在 Claude Code 自動啟動；在 Cowork 輸入時，Claude
   只回一段可貼到 Claude Code 的指示（現行規則見 PROJECT_CONTEXT § 1.5、§ 9）
 - 每次修改程式碼後，提醒 Claude 更新 WORKLOG.md（強制規則 #2）
@@ -159,5 +164,6 @@ Claude 確認後會印出類似這樣的內容：
 │                           ✗ Chrome 抓院內 │
 └──────────────────────────────────────────┘
 （2026-11-25 分工改版：右欄各項都在 Claude Code 做）
+（2026-12-02 例外：HIS 設定表查詢 L0–L2、只讀設定、不含病人資料，Cowork 可做）
 ```
 

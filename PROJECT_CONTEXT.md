@@ -30,6 +30,7 @@
 | 2026-06-19 | **Viewer 健檢報告(cxr.html)預設排序改「輸入順序為主」**(單檔小改,viewer-only):`cxr.js` `cxrState.sortKey` 預設 `'abnormal'`(異常浮頂)→ `'inputOrder'`,`cxrCompare` 新增 `inputOrder` 分支(第一鍵 `inputIdx` = popup 貼上清單的病人順序、第二鍵 `cxrExamOrder` CXR→BMD→CAC→LDCT),`cxrRunFromText` flat 前對 `perPatient[i]` 每列 stamp `r.inputIdx = i`(error / noReport 佔位列一併)。效果:每個病人的各檢查列相鄰連續、依貼上順序呈現,異常不再被拉到表頭拆開該病人(🔴 紅標保留,只是不再驅動排序)。`abnormal` 分支與 `filter-abnormal` checkbox 保留未動(可逆)。不跨 repo、不動 catalog → 無 sync-patterns。viewer `b653e51` / patterns(brief 歸檔)`89946c6` 已 push main。實機 T5(header 點擊臨時排序)+ 真實 render 留 vhtt follow-up。brief:`docs/task-briefs/TASK_BRIEF_健檢報告輸入順序排序_done.md`。|
 | 2026-11-05 | **CREAT / eGFR 排除尿液單 + reporter 抽值層吃 `orderNameFilter`**:vhtt 腎利先鋒計畫拆單後 `Urine Creatinine(TT) URINE` 印 `CREAT: N`(尿 Cr),被 CREAT/eGFR pattern 的 `CREAT:` alternation 誤抓 → 同日 dedup 蓋掉血清值、eGFR 算成 0。(1) catalog CREAT、eGFR 加 `orderNameFilter: /^(?!.*(?:urine|creatinine\(u\))).*/i`(patterns `4bbee93`;viewer `9bdadcb` sync,`report.js`/`dashboard.js` 本來就吃 filter);(2) reporter `core/lab-extract.js` `extractLabValues()` 首次檢查 `test.orderNameFilter`,`ORDER_FILTER_EXEMPT = {BUN_pre, BUN_post}`(YC 選程式端豁免——兩者 catalog filter 是 viewer 時代設定,`classifyBUNPrePost` 需全部 BUN)(reporter `444ccb7`)。目前 `LAB_TESTS` 帶 filter 者只有 BUN_pre/BUN_post/CREAT → 實際行為改變只有 CREAT(及其衍生 eGFR/staging)。node fixture 新舊對照:BUN_pre/post/URR snapshot 完全一致。legacy `hospital-lab-data.html` 抽值不動。使用者按「全部更新」即重抽。真機 T7 未驗。**順手發現(未修)**:CKD html 的 `LAB_TESTS` 也是 `REPORTER_MANIFEST`,early-ckd `labManifest` 的 BUN/UrineProtein/UrineOB/UrineGlucose/UrineCr/UPCR/UACR 七項從未抽值。brief:`docs/task-briefs/TASK_BRIEF_reporter_orderNameFilter_done.md`。|
 | 2026-11-25 | **分工規則改版（YC 裁定）+ ALP 玉里參考值起日修正**:(1) Cowork 只做思考設計、寫 TASK_BRIEF、同步 Notion;所有執行(改程式不分大小、WORKLOG、git、release、sync、ernode/opdweb live-fetch、中榮資料庫查詢)都在 Claude Code。分工標準由「影響範圍」改為「要不要碰程式、git、院內系統」。SOP 觸發語改在 Claude Code 自動啟動,Cowork 收到時只回一段可貼的指示(§ 1.5、§ 5、§ 9、§ 12、`docs/cowork-project-instructions.md`)。(2) SOP C／C-crawl 加規則:參考值生效日以 HIS 設定表 `OPDUSR.EXMLIMT` 的 `BEGINDATE` 為準,優先於報告首見日推定。(3) 首例:ALP 的 vhyl 新版 refHistory `validFrom` 2025-06-04 → 2025-05-23(patterns `25dc68f`、viewer `bcca196`、reporter `4d711a5`)。catalog 其餘 17 筆 `validFrom:'2025-06-04'` 未查證,另案。|
+| 2026-12-02 | **玉里 refHistory 起日依 HIS 設定全表校正 + 分工例外:HIS 設定表查詢可在 Cowork 執行**:(1) Cowork 以中榮資料庫任務 `vhyl-lab-reflimit-all-v01`(L2,只讀 `OPDUSR.EXMLIMT`)查核玉里全部參考值設定;catalog 17 筆 `validFrom` 2025-06-04 → 2025-05-23、GOT 第三版 2026-02-02 → 2026-01-19,上下限未改(patterns `07c443d`、viewer `4df4acd`、reporter `83ca7e2`)。(2) YC 裁定分工例外:HIS 設定表查詢(L0–L2、只讀設定、不涉及病人資料)可在 Cowork 直接執行;改 catalog、WORKLOG、git 仍在 Claude Code;L3 查詢與 ernode/opdweb live-fetch 不在例外內(§ 1.5、§ 5、§ 9、`docs/cowork-project-instructions.md`)。(3) 11/25 分工改版的文件當時未 commit、`cowork-project-instructions.md` 未寫入,本日補齊。|
 
 ---
 
@@ -80,10 +81,11 @@ running on a hospital machine can.
 | 工具 | 做什麼 |
 |---|---|
 | Cowork | 思考、設計、方案比較、寫 TASK_BRIEF 的內容、同步 Notion、複述狀態 |
-| Claude Code | 所有執行：改程式與 catalog（不分大小）、WORKLOG、git、`npm run release`、`sync-patterns`、ernode／opdweb live-fetch、中榮資料庫查詢 |
+| Claude Code | 所有執行：改程式與 catalog（不分大小）、WORKLOG、git、`npm run release`、`sync-patterns`、ernode／opdweb live-fetch、中榮資料庫查詢（L3 病人層查詢一律在此） |
 
 - Cowork 不改 repo 內的檔案。TASK_BRIEF 的內容由 Cowork 寫好，存進 repo 與 commit 由 Claude Code 做。
 - SOP 觸發語（§ 9、§ 12）在 Claude Code 自動啟動；Cowork 收到時不執行，只回一段可以貼到 Claude Code 的指示。
+- **例外（YC 2026-12-02 裁定）：HIS 設定表查詢（L0–L2、只讀設定、不涉及病人資料，例如 `OPDUSR.EXMLIMT` 參考值設定）可以在 Cowork 直接執行**，走中榮資料庫 launcher 完整流程（register → check → triage → prepare → run → collect）並寫該專案的 log，回覆中明示「本次在 Cowork 執行」。例外的邊界有三條：等級上限 L2；只讀設定、不含病人資料；查詢結果只用來比對與寫 brief，改 catalog、WORKLOG、git 仍在 Claude Code。L3（病人層）查詢、ernode／opdweb live-fetch 不在此例外內。
 - 完整規則見 `docs/cowork-project-instructions.md`（Cowork Project Instructions 的 git 正本）。
 
 ### 機器分工：vhtt vs vhyl
@@ -459,7 +461,8 @@ Aluminum `<2`(低於偵測下限 = 抽了、安全)是這條的主要驅動 case
 | 規劃下一步、寫 TASK_BRIEF 的內容 | WORKLOG、git commit / push |
 | 比較方案、畫架構圖 | 跑 validate / npm run release / sync-patterns |
 | 同步 Notion、複述狀態 | Pattern learning 與 ref 爬取（ernode／opdweb live-fetch） |
-| 收到 SOP 觸發語 → 回一段可貼到 Claude Code 的指示 | 中榮資料庫查詢（例：`OPDUSR.EXMLIMT` 參考值設定） |
+| 收到 SOP 觸發語 → 回一段可貼到 Claude Code 的指示 | 中榮資料庫查詢（L3 病人層查詢一律在此） |
+| HIS 設定表查詢（L0–L2、只讀設定、不含病人資料；2026-12-02 例外，見 § 1.5） | 依查詢結果改 catalog（設定表查詢本身兩邊都可做） |
 
 ### Claude Code 執行方式
 
@@ -879,10 +882,11 @@ reporter 經共享 `patterns/lib/resolveRef.js` 用「本機 chrome 設定（vht
 
 **生效日以 HIS 設定為準（established 2026-11-25）：** 參考值的生效日（`validFrom`）以 HIS
 設定表 `OPDUSR.EXMLIMT` 的 `BEGINDATE` 為準，**優先於報告首見日推定**。查法：經中榮資料庫
-專案的 launcher 做 L2 查詢，只讀設定、不讀病人資料；查詢在開於中榮資料庫專案的 Claude Code
-工作階段進行。查到的生效日寫進該筆 `validFrom`，`source` 註明 `HIS OPDUSR.EXMLIMT` 與查證日；
+專案的 launcher 做 L2 查詢，只讀設定、不讀病人資料；這類設定表查詢可在 Cowork 直接執行
+（2026-12-02 例外，見 § 1.5），也可在開於中榮資料庫專案的 Claude Code 工作階段進行；
+依查詢結果改 catalog 一律在 Claude Code。查到的生效日寫進該筆 `validFrom`，`source` 註明 `HIS OPDUSR.EXMLIMT` 與查證日；
 查不到設定時才用報告首見日，並在 `source` 寫明是推定。首例：ALP vhyl 2025-06-04 → 2025-05-23
-（2026-11-25）。目前只在玉里查過 ALP 一項；台東的設定表尚未查證。
+（2026-11-25）。玉里 2026-12-02 已全表查核，另校正 17 筆起日與 GOT 第三版；台東的設定表尚未查證。
 
 **Pattern-learning time-machine awareness（§4.4）：** YC 在 session 開頭明示
 「im in vhtt / im in vhyl」→ carry context 整個 session（SOP A 用該 machine 對應
@@ -894,6 +898,7 @@ SOP C 的「來源」擴充：lo/hi 從「YC 口述」擴成「Claude 爬 ernode
 **歸屬（YC 2026-11-25 改版，取代 2026-06-23 的分法）:** 整個流程都在 **Claude Code**：爬 ernode／opdweb、
 解讀 ref 字串、寫成 refHistory entry 進 `catalog.js`、release、三 repo sync、push。ref 字串格式雜、
 需語意判斷，仍由 Claude 逐筆解讀後提議，**不寫死 regex parser code**。Cowork 收到觸發語只回可貼的指示。
+取 `BEGINDATE` 用的 HIS 設定表查詢不在此限，可在 Cowork 執行（2026-12-02 例外，見 § 1.5）。
 
 **生效日以 HIS 設定為準（established 2026-11-25）：** `validFrom` 以 HIS 設定表 `OPDUSR.EXMLIMT` 的
 `BEGINDATE` 為準（中榮資料庫 L2 查詢，只讀設定），**優先於報告首見日推定**；細節見上方 SOP C。爬報告得到的
