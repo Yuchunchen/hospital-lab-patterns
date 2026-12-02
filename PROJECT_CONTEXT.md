@@ -92,6 +92,8 @@ running on a hospital machine can.
 
 兩台 desktop 環境分工，避免雙頭開發造成的 churn：
 
+> **現況註記（YC 2026-12-03 確認）**：下面的「vhtt（台東 desktop）」就是 2026-12-02 起不再使用的那台台東機器（已移除 Claude 與 Dropbox）。本節規則照舊、未改，台東院區的判讀規則與參考值也照舊適用；只是主開發機目前沒有機器，改由哪台擔任待 YC 決定。決定前照本節規則：vhyl 只做 minor revision，非 minor 寫 `TASK_BRIEF_<topic>.md` 留給主開發機。
+
 - **vhtt（台東 desktop）= 主開發機**
   - 新功能 / 新 SOP / 新 pattern 類別 / 跨 repo 大動作
   - 新模組與新疾病群組（如 Phase 3 Early CKD、未來 DM / ESRD）

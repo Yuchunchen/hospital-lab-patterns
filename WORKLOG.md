@@ -23,6 +23,18 @@ Chronological log of pattern catalog changes. Newest entries on top.
 - 待驗證：(1) 真實 ernode 玉里 CRP 報告的 label（`CRP:` 或 `CRP(YL):`）與值格式；(2) 台東 label 與參考值（另案，需台東 HIS 設定或真報告）；(3) 台東高敏 CRP 是否印成 `CRP:`（若是，單位可能為 mg/L，需加 orderNameFilter）。
 - 影響：改 catalog → viewer 與 reporter 都要重跑 `node sync-patterns.js`；reporter 只是多一個 track-only 項目，畫面不變。push 後 OPD viewer 24 小時內經 `dist/patterns.json` 拿到 CRP，但 CRP 不在 printout 版面，門診看不到變化；`resident.html` 可在 viewer sync 前就由 runtime snapshot 取得 CRP。**本機 commit，未 push**（公開 repo，push 前給 YC 看差異）。
 
+## 2026-12-03 — 註記：主開發機「台東 desktop」已不再使用，機器分工規則照舊
+
+- 作者：claude（Claude Code，vhyl；依 YC 2026-12-03 對話）
+- 變更：修改
+- 範圍：docs（只在 PROJECT_CONTEXT § 1.5 加一段現況註記；未改任何規則、pattern、manifest 或程式）
+- 檔案：PROJECT_CONTEXT.md
+- 原因：YC 2026-12-02 告知台東那台 desktop 不再使用（已移除 Claude 與 Dropbox）；2026-12-03 指示台東的規則照舊適用，並確認 § 1.5 的「vhtt（台東 desktop）＝主開發機」指的就是這台。
+- 內容：§ 1.5「機器分工」開頭加一段引言：規則照舊、台東院區的判讀規則與參考值照舊；主開發機目前沒有機器，改由哪台擔任待 YC 決定；決定前 vhyl 只做 minor，非 minor 寫 TASK_BRIEF 留給主開發機。
+- 驗證：`npm run validate` 全綠；`git diff` 只有 § 1.5 新增的引言與本條目，§ 1.5 下方規則（vhtt 主開發機、vhyl 測試＋minor、Minor 邊界表）未變；註記不含機器名稱與病人資料。
+- 待 YC 決定：主開發機改由哪台機器擔任。`docs/bootstrap.md` 的機器對照表與 Notion「開機 SOP」未改，決定後一併更新。
+- 影響：不需 release、不需 sync；Cowork Project Instructions 未變，不需重貼。
+
 ## 2026-12-02 — 分工例外：HIS 設定表查詢可在 Cowork 執行（並補齊 11/25 分工改版的文件）
 
 - 作者：claude（Claude Code，vhyl；依 Cowork 2026-12-02 的 `TASK_BRIEF_cowork_his_setting_query_rule`，YC 同日裁定）
