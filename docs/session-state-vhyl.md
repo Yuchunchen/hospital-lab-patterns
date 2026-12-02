@@ -22,7 +22,7 @@
 
 **新 thread 開掃步驟**:依 `resume-new15.md`「新 session 開掃步驟」— Claude in Chrome 開 opdweb+ernode
 兩 tab → 貼 harvester.js 重建 PB/PB2（自動讀回 REFAGG/REFAGG2/cursor）→ main 續掃 → PB2 iron/tumor →
-抓 REFAGG/REFAGG2 比對 catalog。有變才 Cowork 改 catalog.js（小半徑）交 Claude Code release。
+抓 REFAGG/REFAGG2 比對 catalog。有變才改 catalog.js 並 release（2026-11-25 分工改版後都在 Claude Code）。
 
 ## 1. 已完成（前序 thread，git 端為準）
 - round-1（3 病人）catalog.js → release + 三 repo push（33 測試，Notion Done）。

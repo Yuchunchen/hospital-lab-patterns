@@ -8,6 +8,25 @@
 
 ---
 
+## 2026-11-25 — 分工改版：Cowork 只思考與同步 Notion，所有執行歸 Claude Code；參考值生效日以 HIS 設定為準
+
+**範圍**: process（工具分工標準 + SOP 觸發位置 + SOP C／C-crawl 資料來源順序）
+
+**動機**: YC 2026-11-25 裁定（裁定理由 YC 未另述；以下背景是 Claude 的整理）。2026-06-04 起的分法讓 Cowork 可以改單檔、單 entry，改完留給 Claude Code 做 release／sync／push，一件事因此分在兩個工具、兩個 session 完成，中間有一段「已改檔、未 commit、未 release」的狀態（2026-11-25 的 ALP 起日修正即是一例）。同日另一件事：ALP 玉里新版參考值的起日，報告首見日推定是 2025-06-04，HIS 設定表 `OPDUSR.EXMLIMT` 的生效日是 2025-05-23，推定晚了 12 天。
+
+**變動**:
+- 分工標準由「影響範圍」改為「**要不要碰程式、git、院內系統**」。要 → Claude Code；不要 → Cowork。
+- Cowork：思考設計、寫 TASK_BRIEF 的內容、同步 Notion、複述狀態。不改 repo 內的檔案。
+- Claude Code：所有執行 — 改程式與 catalog（不分大小）、WORKLOG、git、release、sync、ernode／opdweb live-fetch、中榮資料庫查詢。
+- SOP 觸發語（PROJECT_CONTEXT § 9 的 SOP A–F、C-crawl，§ 12 的 SOP G–J）改在 Claude Code 自動啟動；Cowork 收到時只回一段可貼到 Claude Code 的指示。§ 12 各步驟標明【Claude Code】【Cowork】歸屬：git 與改檔歸 Claude Code，Notion 同步與狀態複述歸 Cowork。
+- SOP C／C-crawl 加規則：`validFrom` 以 HIS 設定表 `OPDUSR.EXMLIMT` 的 `BEGINDATE` 為準（中榮資料庫 L2 查詢，只讀設定），優先於報告首見日推定。
+- 改動的檔：`docs/cowork-project-instructions.md`（Modes 段等，整份換新版）、`PROJECT_CONTEXT.md`（§ 0、§ 1.5、§ 5、§ 9、§ 12）、`docs/sop-cowork-guide.md` 與 `docs/sop-claude-code-guide.md`（與新分工牴觸的幾行）、`docs/session-state-vhyl.md`（一行）。
+- 機器分工（vhtt 主開發、vhyl 測試與 minor revision）不變。
+
+**Process implication**: 一件事從提議到 push 都在同一個工具裡完成，不再有「改了但還沒 release」的中間狀態。Cowork 與 Claude Code 之間只傳文字（brief 內容、可貼的指示、狀態），不傳未 commit 的檔案改動。`cowork-project-instructions.md` 改了，**兩台 Cowork UI 待重貼，Notion § 1.0 paste 追蹤待重置 ⏳**（由 Cowork 更新）。
+
+---
+
 ## 2026-06-04 — Modes 改為 blast-radius 分工 + Notion 單向投影條款 + ECC 出處補登
 
 **範圍**: process(Modes 分工標準 + Notion 定位)+ provenance(方法論出處回溯補登)

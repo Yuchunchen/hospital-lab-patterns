@@ -29,6 +29,7 @@
 | 2026-05-08 | **Reporter Phase 3: Early CKD（hospital-lab-ckd.html + 腎平台 xlsx）**:第二個 disease HTML 上線。新增 `groups/early-ckd.js`（16 條 manifest，無 BUN pre/post，`drawDetection.requiredAnyOf = ['CREAT','BUN']` 寬鬆判斷）+ `export-formats/renal-platform-xlsx.js`（23 欄 `.xlsx`，3 行 header [key/label/unit]，西元年 `yyyy/mm/dd`，OB / 尿糖 `normalizeQualitative` 轉中括號 `[-]`/`[+]`/`[++]`/...，缺值留空不填 `[-]`）+ `lib/xlsx.mini.min.js`（SheetJS 0.18.5，從 cdnjs 下載，inline 進 CKD HTML 約 250 KB，dialysis 不動）。Catalog 加 4 條尿液 `UrineOB`/`UrineGlucose`/`UrineCr`/`UrineProtein`（從 84 位 vhtt CKD 病患 ernode 報告驗證）+ UPCR pattern 加 `T\.?PROT\/CREAT` alternation（vhtt 主流，原 RATTC 是 vhyl）。Build 框架加強：每 disease config 帶 `headerTitle` + `actionButtons` HTML + `libs[]`，`shell.html` 重排 `{{DISEASE_INIT}}` 移到 `{{CORE_JS}}` 之前（storage.js 才看得到 `window.ACTIVE_GROUP_ID`）+ 新 `{{LIB}}` placeholder。**Phase 1 build pipeline 第一次實戰**：加新 disease 完全沒動 core/*。產出 `hospital-lab-ckd.html`（412.1 KB 含 SheetJS）+ `hospital-lab-dialysis.html`（167.3 KB）並存。|
 | 2026-06-19 | **Viewer 健檢報告(cxr.html)預設排序改「輸入順序為主」**(單檔小改,viewer-only):`cxr.js` `cxrState.sortKey` 預設 `'abnormal'`(異常浮頂)→ `'inputOrder'`,`cxrCompare` 新增 `inputOrder` 分支(第一鍵 `inputIdx` = popup 貼上清單的病人順序、第二鍵 `cxrExamOrder` CXR→BMD→CAC→LDCT),`cxrRunFromText` flat 前對 `perPatient[i]` 每列 stamp `r.inputIdx = i`(error / noReport 佔位列一併)。效果:每個病人的各檢查列相鄰連續、依貼上順序呈現,異常不再被拉到表頭拆開該病人(🔴 紅標保留,只是不再驅動排序)。`abnormal` 分支與 `filter-abnormal` checkbox 保留未動(可逆)。不跨 repo、不動 catalog → 無 sync-patterns。viewer `b653e51` / patterns(brief 歸檔)`89946c6` 已 push main。實機 T5(header 點擊臨時排序)+ 真實 render 留 vhtt follow-up。brief:`docs/task-briefs/TASK_BRIEF_健檢報告輸入順序排序_done.md`。|
 | 2026-11-05 | **CREAT / eGFR 排除尿液單 + reporter 抽值層吃 `orderNameFilter`**:vhtt 腎利先鋒計畫拆單後 `Urine Creatinine(TT) URINE` 印 `CREAT: N`(尿 Cr),被 CREAT/eGFR pattern 的 `CREAT:` alternation 誤抓 → 同日 dedup 蓋掉血清值、eGFR 算成 0。(1) catalog CREAT、eGFR 加 `orderNameFilter: /^(?!.*(?:urine|creatinine\(u\))).*/i`(patterns `4bbee93`;viewer `9bdadcb` sync,`report.js`/`dashboard.js` 本來就吃 filter);(2) reporter `core/lab-extract.js` `extractLabValues()` 首次檢查 `test.orderNameFilter`,`ORDER_FILTER_EXEMPT = {BUN_pre, BUN_post}`(YC 選程式端豁免——兩者 catalog filter 是 viewer 時代設定,`classifyBUNPrePost` 需全部 BUN)(reporter `444ccb7`)。目前 `LAB_TESTS` 帶 filter 者只有 BUN_pre/BUN_post/CREAT → 實際行為改變只有 CREAT(及其衍生 eGFR/staging)。node fixture 新舊對照:BUN_pre/post/URR snapshot 完全一致。legacy `hospital-lab-data.html` 抽值不動。使用者按「全部更新」即重抽。真機 T7 未驗。**順手發現(未修)**:CKD html 的 `LAB_TESTS` 也是 `REPORTER_MANIFEST`,early-ckd `labManifest` 的 BUN/UrineProtein/UrineOB/UrineGlucose/UrineCr/UPCR/UACR 七項從未抽值。brief:`docs/task-briefs/TASK_BRIEF_reporter_orderNameFilter_done.md`。|
+| 2026-11-25 | **分工規則改版（YC 裁定）+ ALP 玉里參考值起日修正**:(1) Cowork 只做思考設計、寫 TASK_BRIEF、同步 Notion;所有執行(改程式不分大小、WORKLOG、git、release、sync、ernode/opdweb live-fetch、中榮資料庫查詢)都在 Claude Code。分工標準由「影響範圍」改為「要不要碰程式、git、院內系統」。SOP 觸發語改在 Claude Code 自動啟動,Cowork 收到時只回一段可貼的指示(§ 1.5、§ 5、§ 9、§ 12、`docs/cowork-project-instructions.md`)。(2) SOP C／C-crawl 加規則:參考值生效日以 HIS 設定表 `OPDUSR.EXMLIMT` 的 `BEGINDATE` 為準,優先於報告首見日推定。(3) 首例:ALP 的 vhyl 新版 refHistory `validFrom` 2025-06-04 → 2025-05-23(patterns `25dc68f`、viewer `bcca196`、reporter `4d711a5`)。catalog 其餘 17 筆 `validFrom:'2025-06-04'` 未查證,另案。|
 
 ---
 
@@ -67,7 +68,25 @@ running on a hospital machine can.
 
 ---
 
-## 1.5 環境分工原則（established 2026-05-10）
+## 1.5 環境分工原則（established 2026-05-10；工具分工 2026-11-25 改版）
+
+分工有兩條軸線：**工具**（Cowork 或 Claude Code）與**機器**（vhtt 或 vhyl）。
+
+### 工具分工：Cowork vs Claude Code（YC 2026-11-25 裁定）
+
+判斷標準只有一個：**這件事要不要碰程式、git 或院內系統**。要 → Claude Code；不要 → Cowork。
+不看改動大小，改一個字也在 Claude Code。
+
+| 工具 | 做什麼 |
+|---|---|
+| Cowork | 思考、設計、方案比較、寫 TASK_BRIEF 的內容、同步 Notion、複述狀態 |
+| Claude Code | 所有執行：改程式與 catalog（不分大小）、WORKLOG、git、`npm run release`、`sync-patterns`、ernode／opdweb live-fetch、中榮資料庫查詢 |
+
+- Cowork 不改 repo 內的檔案。TASK_BRIEF 的內容由 Cowork 寫好，存進 repo 與 commit 由 Claude Code 做。
+- SOP 觸發語（§ 9、§ 12）在 Claude Code 自動啟動；Cowork 收到時不執行，只回一段可以貼到 Claude Code 的指示。
+- 完整規則見 `docs/cowork-project-instructions.md`（Cowork Project Instructions 的 git 正本）。
+
+### 機器分工：vhtt vs vhyl
 
 兩台 desktop 環境分工，避免雙頭開發造成的 churn：
 
@@ -83,6 +102,9 @@ running on a hospital machine can.
   - 例外處理：在 vhyl 抓到 case 揭示**非 minor** 的問題 → 不要在 vhyl 動手，寫 `TASK_BRIEF_<topic>.md` 帶回 vhtt 處理
 
 ### 「Minor」的明確邊界
+
+下表是**機器**的邊界（哪些事可以在 vhyl 做），與工具無關：表內每一項不論在哪台機器，
+都在 Claude Code 執行。
 
 | 動作 | 在 vhyl 動手？ |
 |---|---|
@@ -429,12 +451,15 @@ Aluminum `<2`(低於偵測下限 = 抽了、安全)是這條的主要驅動 case
 
 ### Mode split
 
-| Cowork (desktop app, default) | Claude Code (從 workspace root 跑) |
+分工標準：要不要碰程式、git 或院內系統（YC 2026-11-25 裁定，見 § 1.5）。
+
+| Cowork (desktop app) | Claude Code (從 workspace root 跑) |
 |---|---|
-| 思考、設計、code review | 多檔重構、批次修改（跨 repo 一次做完） |
-| Pattern learning via Claude in Chrome | git commit / push |
-| 規劃下一步、寫 TASK_BRIEF.md | 跑 sync-patterns / npm run release |
-| 比較方案、畫架構圖 | 跑 validate、瀏覽器手動測試 |
+| 思考、設計、code review（只給意見，不改檔） | 改程式與 catalog，不分大小 |
+| 規劃下一步、寫 TASK_BRIEF 的內容 | WORKLOG、git commit / push |
+| 比較方案、畫架構圖 | 跑 validate / npm run release / sync-patterns |
+| 同步 Notion、複述狀態 | Pattern learning 與 ref 爬取（ernode／opdweb live-fetch） |
+| 收到 SOP 觸發語 → 回一段可貼到 Claude Code 的指示 | 中榮資料庫查詢（例：`OPDUSR.EXMLIMT` 參考值設定） |
 
 ### Claude Code 執行方式
 
@@ -459,23 +484,22 @@ Workspace root `CLAUDE.md` 不屬於任何 repo（不 git track）。新機器 c
 
 ```
 COWORK
-  └─ 討論 → 決定要做什麼 → 寫 TASK_BRIEF_<topic>.md
-     （或直接把修改指引貼給 Claude Code）
+  └─ 討論 → 決定要做什麼 → 寫出 TASK_BRIEF_<topic>.md 的內容
+     （或直接給一段可貼到 Claude Code 的指示）；不改 repo 內的檔案
                                             │
                                             ▼
 CLAUDE CODE  (PowerShell, 從 workspace root)
   └─ claude → 讀 workspace CLAUDE.md → 自行切換到各 repo
-              → 讀各 repo 的 CLAUDE.md → 實作
+              → 讀各 repo 的 CLAUDE.md → 把 brief 存進 repo → 實作
               → 各 repo 分別更新 WORKLOG.md → 各自 commit
+              → 跨 repo 所有 phase 都做完之後，與最後一個 commit 同一輪:
+                1. brief 改名加 _done 後綴，搬到 hospital-lab-patterns/docs/task-briefs/
+                2. 更新 AGENTS.md（若架構/行為變了）+ PROJECT_CONTEXT.md（加 milestone）
               → 等你說 push → 一起 push
                                             │
                                             ▼
 COWORK
-  └─ 驗收 → 跨 repo 所有 phase 都 push 完之後:
-            1. 改名加 _done 後綴，搬到 hospital-lab-patterns/docs/task-briefs/
-            2. 更新 AGENTS.md（若架構/行為變了）+ PROJECT_CONTEXT.md（加 milestone）
-            3. 與當輪最後一個 commit 同一輪做掉
-            → 計畫下一步
+  └─ push 成功後同步 Notion → 複述狀態 → 計畫下一步
 ```
 
 **_done 改名約定**(對應 project instructions 強制規則 #6):
@@ -489,7 +513,8 @@ COWORK
 
 ### Pattern-learning shortcut
 
-當我丟出 `chartno + test name`，預設啟動 live-fetch 流程：
+當我在 **Claude Code** 丟出 `chartno + test name`，預設啟動 live-fetch 流程
+（在 Cowork 丟出時不執行，只回一段可貼到 Claude Code 的指示）：
 
 1. Claude in Chrome 開該病人 lab 頁 (`ernode.vghb12.<host>.gov.tw:8000`)
 2. 抓出該 test 的 label 樣式
@@ -683,10 +708,14 @@ Use this whenever you notice something needs adjusting.
         ↓ → 走 SOP A（pattern-learning 流程）
 ```
 
-### Cowork trigger conventions（自動啟動 SOP A 的快捷語法）
+### Trigger conventions（自動啟動 SOP 的快捷語法；2026-11-25 起在 Claude Code 啟動）
 
-當使用者用以下格式發訊息，Cowork 端 Claude 應該**直接啟動 Pattern-learning
-flow**，不要再問是 SOP A、B、F——自己選對。
+當使用者在 **Claude Code** 用以下格式發訊息，Claude 應該**直接啟動對應流程**，
+不要再問是 SOP A、B、F——自己選對。
+
+**在 Cowork 收到同樣格式時不執行**（Cowork 不碰程式、git、院內系統）：只回一段可以
+整段貼到 Claude Code 的指示，內容含原觸發語、對應的 SOP、機器（vhyl／vhtt）與需要
+YC 先決定的事項。
 
 | 訊息格式 | 啟動的 SOP | 自動行為 |
 |---|---|---|
@@ -723,9 +752,9 @@ flow**，不要再問是 SOP A、B、F——自己選對。
 - **Layer 2 — parser（報告開了卻沒解析到）**：positional 報告版面怪癖會跳過 analyte — panel 前綴 `CBC: WBC`、單字母名 K/P、名與 ref off-by-row、子字串碰撞（`磷`碰`磷酸酶`）、免疫法 header 版面（Ferritin/CEA/AFP 名在 `檢驗項目:`、ref 在 `生物參考區間/NORMAL RANGE`）。
 - **原則**：判定**一律以 opdweb 完整報告「內文」為準**，不可只憑 worklist order name / `searchItem` / 預覽判沒做。找不到先 fallback 逐張開相關完整報告解析（panel 一張含多項）；parser 漏抓時用中文名錨定 + 同/鄰列最近 range-ref（見 `vhtt_ref_gapfill_findings_2026-06-24.md` 的 targeted parser）。
 
-**輸出格式**（讓使用者好貼進 Claude Code）：
+**輸出格式**（Claude Code 提議時用；YC 確認後由 Claude Code 直接落地）：
 
-確認 regex 後印給使用者：
+找到 label、擬好 regex 後印給使用者：
 
 ```
 ✅ 已找到 label 樣式：「<actual label>」
@@ -742,7 +771,7 @@ flow**，不要再問是 SOP A、B、F——自己選對。
 
 3. 如果是透析 group 用：groups/dialysis.js 的 labManifest 加 '<id>'
 
-接下來在 Claude Code 跑：
+確認後接著跑：
   cd hospital-lab-patterns
   npm run release
   git status / commit / push
@@ -759,7 +788,9 @@ flow**，不要再問是 SOP A、B、F——自己選對。
 
 最常見的 case：使用者丟一個 chartno + test name。
 
-**Cowork 階段**：
+兩個階段都在 Claude Code（2026-11-25 起；Cowork 收到觸發語只回可貼的指示）。
+
+**提議階段**：
 
 1. 你跟我說：「在 vhyl/000XXXXXXX 加 [test name]」
 2. 我用 Claude in Chrome 開該病人的 ernode lab page
@@ -771,7 +802,7 @@ flow**，不要再問是 SOP A、B、F——自己選對。
 6. 你確認 → 我把建議寫成 patterns/catalog.js 的新 entry + 加進
    patterns/viewer.js 或 patterns/reporter.js 的 manifest
 
-**Code 階段**：
+**落地階段**：
 
 ```powershell
 cd D:\self\hospital-lab\hospital-lab-patterns
@@ -844,17 +875,29 @@ reporter 經共享 `patterns/lib/resolveRef.js` 用「本機 chrome 設定（vht
 4. `npm run release`（validate + build-json）；可順手 `npm run test:refhistory`
 5. 兩個 sibling repo `node sync-patterns.js` → push（維持規則 #3 先問）
 
-**Pattern-learning time-machine awareness（§4.4）：** YC 在 Cowork session 開頭明示
+以上步驟都在 Claude Code 執行。
+
+**生效日以 HIS 設定為準（established 2026-11-25）：** 參考值的生效日（`validFrom`）以 HIS
+設定表 `OPDUSR.EXMLIMT` 的 `BEGINDATE` 為準，**優先於報告首見日推定**。查法：經中榮資料庫
+專案的 launcher 做 L2 查詢，只讀設定、不讀病人資料；查詢在開於中榮資料庫專案的 Claude Code
+工作階段進行。查到的生效日寫進該筆 `validFrom`，`source` 註明 `HIS OPDUSR.EXMLIMT` 與查證日；
+查不到設定時才用報告首見日，並在 `source` 寫明是推定。首例：ALP vhyl 2025-06-04 → 2025-05-23
+（2026-11-25）。目前只在玉里查過 ALP 一項；台東的設定表尚未查證。
+
+**Pattern-learning time-machine awareness（§4.4）：** YC 在 session 開頭明示
 「im in vhtt / im in vhyl」→ carry context 整個 session（SOP A 用該 machine 對應
 ernode URL 抓正式報告）。trigger 語含 `vhtt/`/`vhyl/` 前綴會覆蓋 session context。
 
 ### SOP C-crawl — reference range 自動爬取 / 手動指定（established 2026-06-23）
 
 SOP C 的「來源」擴充：lo/hi 從「YC 口述」擴成「Claude 爬 ernode 報告解讀」。
-**歸屬（YC 2026-06-23 修訂）:** ref 字串**解析 + 寫成 refHistory entry 進 `catalog.js` = Cowork**
-（格式雜、需語意判斷，**不寫死 regex parser code**；視為 catalog 單檔資料維護，blast radius = 單檔，
-屬 Cowork 小半徑）。**Claude Code 不寫 ref-range parser**，只負責 release + 三 repo sync + push +
-`resolveRef`/viewer 的**程式**（含年齡維）。一句話：ref **資料**由 Cowork 落 catalog、**程式**由 Claude Code 落。
+**歸屬（YC 2026-11-25 改版，取代 2026-06-23 的分法）:** 整個流程都在 **Claude Code**：爬 ernode／opdweb、
+解讀 ref 字串、寫成 refHistory entry 進 `catalog.js`、release、三 repo sync、push。ref 字串格式雜、
+需語意判斷，仍由 Claude 逐筆解讀後提議，**不寫死 regex parser code**。Cowork 收到觸發語只回可貼的指示。
+
+**生效日以 HIS 設定為準（established 2026-11-25）：** `validFrom` 以 HIS 設定表 `OPDUSR.EXMLIMT` 的
+`BEGINDATE` 為準（中榮資料庫 L2 查詢，只讀設定），**優先於報告首見日推定**；細節見上方 SOP C。爬報告得到的
+「最早觀測日」只在查不到 HIS 設定時使用，並在 `source` 寫明是推定。
 
 **模式 A — 自動爬取（auto-crawl）**
 
@@ -939,6 +982,8 @@ ref 變體被當外送雜訊丟掉 → 早期檢驗值配不到該機器筆、�
 2. 聚合 `analyte → ref字串（正規化空白/大小寫）→ [報告日]`，取每個 ref 版本的**最早報告日**。
 3. 建時間版本 refHistory：**最舊版 `validFrom='1900-01-01'`**（migration base，真正起始未知）；
    後續版本 `validFrom = 該版本最早觀測日`（保守；掃越多病人越早收斂到真改版日）。性別/年齡 inline 照舊。
+   **查得到 HIS 設定（`OPDUSR.EXMLIMT.BEGINDATE`）時改用設定的生效日**，最早觀測日只當查不到設定時的推定
+   （2026-11-25；ALP vhyl 首見日 2025-06-04，設定生效日 2025-05-23）。
 4. **時間版本 vs 真外送他院**：時間版本 = 某日後全院換新 ref（乾淨日期邊界、跨病人一致）→ 落該機器；
    外送 = 散落單筆、ref 格式異（如新南海）→ **不落**。
 
@@ -966,8 +1011,8 @@ Chrome 技法（已驗 2026-06-24）：opdweb 報告同源 `fetch` 一定包 `Ab
 （`domain=.vghb12.<machine>.gov.tw`）橋接到 opdweb tab；聚合存 opdweb `localStorage['REFAGG']`
 可跨病人累積 + resumable（`cur_<chartno>` cursor）；序列 + 節流，一次 JS 約 15 份報告（時間預算 ~25-30s）。
 
-歸屬：ref **資料**（refHistory 進 catalog.js）= **Cowork**（單檔；blast radius 小，即使動到 30+ 筆
-仍是資料維護，不寫 parser code）。`npm run release` + 三 repo sync-patterns + push = **Claude Code**。
+歸屬（2026-11-25 改版）：掃描、ref **資料**寫進 catalog.js、`npm run release`、三 repo sync-patterns、
+push 都在 **Claude Code**；仍不寫 parser code。
 
 ### SOP D — 把已存在的 catalog test 加進某個 manifest
 
@@ -1158,12 +1203,14 @@ Notion「🛠 開機 SOP」page **不放規則內文**,只在頁首 pointer 一�
 ## 12. Session 切換 SOPs(established 2026-05-19)
 
 > 解決 cross-session / cross-machine 切換時 Claude 沒有「最後狀態」可讀的問題。風格跟 § 9 / cowork-project-instructions Pattern-learning trigger 一致,用中文 trigger 觸發。
+>
+> **工具歸屬(2026-11-25 改版)**:SOP G／H／I／J 裡需要 git 或改檔的步驟(看 `git status`、改名 `_done`、寫 WORKLOG、清檔、commit／push、寫 session snapshot、產生 hand-off brief、`git pull`)都在 **Claude Code** 做;**Cowork 只做 Notion 同步與狀態複述**。在 Cowork 說出觸發語時,Cowork 做它那一份,並回一段可貼到 Claude Code 的指示交代其餘步驟。各步驟後面的【Claude Code】【Cowork】標記就是歸屬。
 
 ### Glossary(2026-05-19 addendum 3 加入)
 
 | 詞 | 定義 |
 |---|---|
-| **session / thread / 對話** | 一個 Cowork 對話視窗。三詞**互通**(英文 session = Anthropic 慣例;thread = Slack 等慣例;對話 = 中文最直白) |
+| **session / thread / 對話** | 一個對話視窗(Cowork 或 Claude Code)。三詞**互通**(英文 session = Anthropic 慣例;thread = Slack 等慣例;對話 = 中文最直白) |
 | **階段 / 段落 / phase** | 工作的一個 chunk。**一個 thread 可跑多個階段**(像今天 thread 跑了規則修訂 / brief 集中 / Session SOPs 三大階段);**一個階段也可橫跨多 thread**(reporter #4 可能 thread A 寫一半、thread B 接著寫) |
 | **機器 / vhyl / vhtt** | 物理開發環境。跟 thread / 階段都無關,純硬體層 |
 
@@ -1206,47 +1253,47 @@ Claude 回應範本(必須三選一,不可自行揣測):
 ### SOP G — Wrap(階段完成)
 
 Claude 動作清單:
-1. 三 repo `git status -s` 看本 session 改了哪些檔
-2. 確認該改 `_done` 的 brief 都改了(rule #6)
-3. 三 repo `WORKLOG.md` 各有新條目(rule #2;繁中)
-4. 不需要的本機檔清理(`.tmp.*` / 半寫的 draft brief / sandbox 殘留)
-5. 給 git add / commit / push 指令(由 YC 執行;rule #3 不自動 push)
-6. push 完同步 Notion(Dashboard 列 Done 改 Done、新 brief 加列、Order 調整)— rule #7
+1. 【Claude Code】三 repo `git status -s` 看本 session 改了哪些檔
+2. 【Claude Code】確認該改 `_done` 的 brief 都改了(rule #6)
+3. 【Claude Code】三 repo `WORKLOG.md` 各有新條目(rule #2;繁中)
+4. 【Claude Code】不需要的本機檔清理(`.tmp.*` / 半寫的 draft brief / sandbox 殘留)
+5. 【Claude Code】commit;把 commit message 給 YC 看,等 YC 說 push 才 push(rule #3 不自動 push)
+6. 【Cowork】push 成功後同步 Notion(Dashboard 列 Done 改 Done、新 brief 加列、Order 調整)— rule #7
    - **特別檢查**:若本 session 改動了 `docs/cowork-project-instructions.md`(canonical 變了)→ 把 § 1.0「兩台 paste 追蹤」表**兩格**都重置為 ⏳(本機自己貼 UI 動作沒做的話也算 ⏳)。本機若已在 session 內手動貼過,只把對方那一格改 ⏳。
-7. **寫 session snapshot**:
+7. 【Claude Code】**寫 session snapshot**(與步驟 5 同一輪 commit):
    - 若 `docs/session-state-<本機>.md` 已存在,先 `cp` 到 `docs/session-state-archive/<YYYY-MM-DDTHHMM>-<本機>.md`
    - 把新 snapshot overwrite 寫到 `docs/session-state-<本機>.md`
    - 內容結構見下方「Session snapshot 檔結構」
 
 ### SOP H — Leave machine(離開 vhyl / 離開 vhtt)
 
-1. 全部 SOP G 跑完
-2. 盤點未完成工作:Notion Dashboard Open / In-progress 列 + 本 session 半寫的 draft
-3. **若有未完成工作 → 產生 hand-off brief**:`TASK_BRIEF_handoff_<本機>_to_<對方>_<date>.md`(rule #6 / § 1.5)
-4. session snapshot 第 2 區「本 session 未完」明列「對方接手時要先讀的 3 件事 + 我留在本機本地的待清項」
+1. 全部 SOP G 跑完(歸屬同 SOP G)
+2. 【Cowork】盤點未完成工作:Notion Dashboard Open / In-progress 列;【Claude Code】本 session 半寫的 draft 與 working tree
+3. **若有未完成工作 → 產生 hand-off brief**:`TASK_BRIEF_handoff_<本機>_to_<對方>_<date>.md`(rule #6 / § 1.5)。內容可由 Cowork 擬,存檔與 commit【Claude Code】
+4. 【Claude Code】session snapshot 第 2 區「本 session 未完」明列「對方接手時要先讀的 3 件事 + 我留在本機本地的待清項」
 
 ### SOP I — Resume(接續 vhtt / 接續 vhyl / 接續上次)
 
-0. **Pre-flight check — Cowork Project Instructions paste 對齊**(2026-05-19 加入):
+0. 【Cowork】**Pre-flight check — Cowork Project Instructions paste 對齊**(2026-05-19 加入):
    - 讀 Notion「🛠 開機 SOP」§ 1.0「兩台 paste 追蹤」表,看本機(由 YC 訊息 / session-state 推斷的當前機器)那一格
    - 若狀態為 ⏳ → **停下來 block 後續步驟**,提示 YC:
      > 「本機 Cowork app UI 的 Project Instructions 跟 git canonical(`docs/cowork-project-instructions.md`)未對齊(§ 1.0 表顯示 ⏳)。請打開 Cowork → Project Instructions → 把舊內容清空、從 canonical 的 code block 複製貼上、覆蓋。貼完跟我說『貼好了』,我把 § 1.0 那格改成 ✅ + 填今天日期再繼續 SOP I。」
    - 若狀態為 ✅ → 直接進 Step 1
    - **理由**:cross-machine 切換時,上機若改動 cowork-project-instructions.md,本機 Cowork app UI 上跑的 Project Instructions 仍是舊版,Claude 會用舊規則做事 → silent drift。Pre-flight 強制對齊。
-1. 給 § 1.1 環境 sync PowerShell batch(三 repo git pull)
-2. 等 YC 跑完 → 讀對應 snapshot:
+1. 【Claude Code】跑 § 1.1 環境 sync(三 repo `git pull`);在 Cowork 觸發時,Cowork 回一段可貼到 Claude Code 的指示
+2. pull 完 → 讀對應 snapshot(讀檔兩邊都可以,不改檔):
    - 「接續 vhtt」(在 vhyl 接 vhtt)→ `docs/session-state-vhtt.md`
    - 「接續 vhyl」(在 vhtt 接 vhyl)→ `docs/session-state-vhyl.md`
    - 「接續上次」(同機接同機)→ `docs/session-state-<本機>.md`
-3. 讀 Notion Dashboard(Open / 最新 Done)
+3. 【Cowork】讀 Notion Dashboard(Open / 最新 Done)
 4. 讀對方最新 `WORKLOG.md` 條目(三 repo)
 5. 若有 `TASK_BRIEF_handoff_<對方>_to_<本機>_*` → 列出未 _done 的
-6. 把以上整理成「上一階段做了什麼、現在該做什麼」清單給 YC 確認
+6. 把以上整理成「上一階段做了什麼、現在該做什麼」清單給 YC 確認(狀態複述,Cowork 或 Claude Code 都可以)
 
 ### SOP J — End thread(結束本對話 thread)
 
-1. 全部 SOP G 跑完
-2. 給 YC **新 session 的開場句範例**,例如:
+1. 全部 SOP G 跑完(歸屬同 SOP G)
+2. 給 YC **新 session 的開場句範例**(Cowork 或 Claude Code 都可以),例如:
    > 「接續 2026-05-19 vhyl 規則修訂後的狀態。請讀 `patterns/docs/session-state-vhyl.md` 跟 Notion 開機 SOP 後告訴我接下來該做什麼。」
 3. Claude **主動提醒** SOP J 觸發時機:
    - context 已逼近 session 上限

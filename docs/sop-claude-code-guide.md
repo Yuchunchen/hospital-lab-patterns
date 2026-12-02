@@ -130,16 +130,22 @@ Cowork = 大腦（思考、設計、學習）
 Claude Code = 雙手（實作、重構、git）
 ```
 
-兩者各有優勢，不能互相取代：
+分工標準（YC 2026-11-25 裁定）：要不要碰程式、git 或院內系統。要 → Claude Code；
+不要 → Cowork。下表是「誰做」，不是「誰做得到」：
 
-| 能力 | Cowork | Claude Code |
+| 工作 | Cowork | Claude Code |
 |---|:---:|:---:|
-| 瀏覽器自動化（Chrome） | ✓ | ✗ |
-| 設計討論、方案比較 | ✓ | 可以但不擅長 |
-| 多檔同步修改 | 有限 | ✓ |
+| 設計討論、方案比較、寫 TASK_BRIEF 內容 | ✓ | |
+| 同步 Notion、複述狀態 | ✓ | |
+| 改程式與 catalog（不分大小）、WORKLOG | ✗ | ✓ |
+| ernode／opdweb live-fetch（Chrome）、中榮資料庫查詢 | ✗ | ✓ |
 | git commit / push | ✗ | ✓ |
-| 跑 npm scripts | sandbox 內可以 | ✓（直接在 repo） |
+| 跑 npm scripts、sync-patterns | ✗ | ✓ |
 | 讀 TASK_BRIEF 執行 | ✗ | ✓ |
+
+下方流程圖與範例裡寫在 Cowork 的「Pattern learning via Chrome」「SOP F 偵錯」
+「把 brief 存到 repo」，自 2026-11-25 起都在 Claude Code 做；Cowork 收到觸發語
+只回一段可貼到 Claude Code 的指示。
 
 ### Hand-off 流程（Cowork → Claude Code）
 
@@ -245,7 +251,7 @@ Claude Code: Phase 1 — patterns repo 修改 → push
 │                                                      │
 │  「我要討論 / 學 / 設計」      → Cowork              │
 │  「我要改 code / git / 跑指令」 → Claude Code         │
-│  「我要用瀏覽器抓資料」        → Cowork (Chrome)      │
+│  「我要用瀏覽器抓院內資料」    → Claude Code          │
 │  「我要跨 repo 同時改」        → Claude Code          │
 │                                                      │
 │  不確定？先開 Cowork 討論，它會告訴你該切換。         │

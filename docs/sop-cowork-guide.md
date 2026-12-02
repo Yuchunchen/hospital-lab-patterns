@@ -52,8 +52,11 @@
 
 - Cowork **不能** 直接 git commit/push — 這些操作在 Claude Code 做
 - Cowork **不能** 直接跑 `npm run release` — 也是在 Claude Code 做
-- Cowork **可以** 讀寫檔案、執行 bash（在 sandbox 裡），但最終的多檔修改
-  建議交給 Claude Code
+- Cowork **不改** repo 內的檔案（2026-11-25 分工改版）：改程式不分大小、
+  WORKLOG、ernode／opdweb live-fetch、中榮資料庫查詢都在 Claude Code 做；
+  Cowork 只做思考設計、寫 TASK_BRIEF 的內容、同步 Notion
+- 下方 SOP-CW2 的觸發語改在 Claude Code 自動啟動；在 Cowork 輸入時，Claude
+  只回一段可貼到 Claude Code 的指示（現行規則見 PROJECT_CONTEXT § 1.5、§ 9）
 - 每次修改程式碼後，提醒 Claude 更新 WORKLOG.md（強制規則 #2）
 
 ---
@@ -149,11 +152,12 @@ Claude 確認後會印出類似這樣的內容：
 │  Cowork 能做              Cowork 不能做   │
 ├──────────────────────────────────────────┤
 │  ✓ 討論、設計             ✗ git commit    │
-│  ✓ Pattern learning       ✗ git push      │
-│  ✓ 寫 TASK_BRIEF          ✗ npm run xxx   │
-│  ✓ Code review            ✗ 多檔重構      │
-│  ✓ 讀寫單一檔案           ✗ sync-patterns │
-│  ✓ Chrome 自動化                          │
+│  ✓ 寫 TASK_BRIEF 內容     ✗ git push      │
+│  ✓ Code review（給意見）  ✗ npm run xxx   │
+│  ✓ 同步 Notion            ✗ 改任何檔案    │
+│  ✓ 複述狀態               ✗ sync-patterns │
+│                           ✗ Chrome 抓院內 │
 └──────────────────────────────────────────┘
+（2026-11-25 分工改版：右欄各項都在 Claude Code 做）
 ```
 

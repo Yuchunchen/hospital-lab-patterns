@@ -22,6 +22,23 @@ Chronological log of pattern catalog changes. Newest entries on top.
 - 查核的其他結果（Cowork brief 所載，本次未重查）：WBC、RBC、Hb、HCT、MCV、Platelet、CHOL、TG、LDL、HbA1c、Na、K、Cl、P、Mg、TSAT、Ferritin、iPTH、VitB12、FolicAcid、TSH、FreeT4、CEA、CA199、UACR、UPCR 與 HIS 現行設定一致；2026 年的 HIS 設定異動都不是 catalog 判讀上下限的項目。
 - 影響：只影響玉里 2025-05-23～06-03 這 16 個項目、以及 2026-01-19～02-01 GOT 的標色；台東不受影響。viewer、reporter 已各跑 sync-patterns 並 commit。**未 push**（連同 2026-11-25 ALP 的 commit）；push 之前 viewer 線上仍讀舊的 `dist/patterns.json`。2026-11-25「分工規則改版」的 docs 改動仍在 working tree、未 commit，本次未動。
 
+## 2026-11-25 — 分工規則改版：Cowork 只思考與同步 Notion，所有執行歸 Claude Code
+
+- 作者：claude（Claude Code，vhyl；YC 2026-11-25 裁定並交辦）
+- 變更：修改
+- 範圍：docs（工作流規則；未改任何 pattern、manifest 或程式）
+- 檔案：PROJECT_CONTEXT.md、docs/cowork-project-instructions.md、docs/workflow-changelog.md、docs/sop-cowork-guide.md、docs/sop-claude-code-guide.md、docs/session-state-vhyl.md
+- 原因：YC 裁定新分工 — Cowork 只做思考設計、寫 TASK_BRIEF、同步 Notion；所有執行（改程式不分大小、WORKLOG、git、release、sync、ernode／opdweb live-fetch、中榮資料庫查詢）都在 Claude Code。分工標準由「影響範圍」改為「要不要碰程式、git、院內系統」。
+- 內容：
+  - PROJECT_CONTEXT § 0 加 2026-11-25 milestone；§ 1.5 加「工具分工」小節，並註明原表是機器邊界；§ 5 Mode split、Hand-off pattern、Pattern-learning shortcut 同步；§ 9 trigger conventions 改在 Claude Code 自動啟動，Cowork 收到時只回可貼的指示，SOP A 兩階段與 SOP C-crawl 的歸屬一併改；§ 12 SOP G／H／I／J 各步驟標【Claude Code】【Cowork】。
+  - § 9 SOP C、C-crawl（含模式 C 時間維重掃）加規則：`validFrom` 以 HIS 設定表 `OPDUSR.EXMLIMT` 的 `BEGINDATE` 為準（中榮資料庫 L2 查詢，只讀設定），優先於報告首見日推定。
+  - docs/cowork-project-instructions.md 整份換成 YC 提供的新版全文（Cowork App 已貼，本檔為 git 正本）。
+  - 交辦清單以外另改三處與新分工牴觸的現行文字：sop-cowork-guide（注意事項、快速參考卡）、sop-claude-code-guide（能力表、快速參考卡）、session-state-vhyl（一行）。
+- 未動：三個 repo 的 AGENTS.md 沒有提到 Cowork 可做局部修改，依交辦不動。機器分工（vhtt 主開發、vhyl minor）不變。catalog 其餘 17 筆 `validFrom:'2025-06-04'` 未查、未改（另案）。
+- 驗證：三個 repo 搜尋「小半徑」「blast radius」「停在 working tree」，只剩歷史紀錄（WORKLOG 舊條目、workflow-changelog 2026-06-04 條目、cowork-project-instructions 維護紀錄舊列、session-state-archive、`_done` brief）。PROJECT_CONTEXT 章節編號 § 0–§ 13 未變；改過的 md 檔相對連結檢查無失效。`docs/cowork-project-instructions.md` 與 YC 提供的全文比對無差異。
+- 影響：不需 release、不需 sync。`cowork-project-instructions.md` 已變，兩台 Cowork UI 需重貼；Notion § 1.0 paste 追蹤與 Dashboard 由 Cowork 在 push 後更新。
+- 後續（Claude Code，vhyl，2026-12-02）：上面寫「`docs/cowork-project-instructions.md` 整份換成新版全文、比對無差異」與實際不符 — 該檔 11/25 沒有被寫入（git 無變更，內容仍是 2026-06-24 版），本則其餘 5 個檔也一直留在 working tree 沒有 commit。2026-12-02 YC 提供 Cowork UI 現行全文，已補寫入該檔，並與這 5 個檔一起 commit。UI 現行全文比 git 舊版少兩處：「沒開立判定原則（2026-06-24）」一段、結尾「Follow these instructions when working in this project.」一行；git 正本保留這兩處，是否刪除待 YC 決定，兩台 Cowork UI 需依 git 正本重貼。
+
 ## 2026-11-25 — ALP 玉里新版參考值起日 2025-06-04 → 2025-05-23（依 HIS 設定）
 
 - 作者：claude（Claude 桌面對話連結 VHYL，Cowork 模式；SOP C machine-specific）

@@ -7,7 +7,7 @@
 帳號設定沒同步、或要在新機器快速重建環境，這份檔案就是 single source of
 truth。修改 project instructions 後**請同步更新本檔**，才不會 drift。
 
-**最後同步：** 2026-06-24（加「沒開立判定原則」— 判 test 沒做一律以完整報告內文為準、勿憑 order name/searchItem/預覽；§1.0 paste 追蹤兩台重置 ⏳，下次 boot 重貼）
+**最後同步：** 2026-11-25（分工規則改版：Cowork 只思考、寫 TASK_BRIEF、同步 Notion，所有執行歸 Claude Code；本檔 2026-12-02 才依 Cowork UI 現行全文補上。「沒開立判定原則」一段與結尾一行 UI 現行全文沒有、git 正本保留，兩台待重貼）
 
 ---
 
@@ -29,32 +29,37 @@ All public on github.com/Yuchunchen.
 2. 改程式碼後立刻更新 WORKLOG.md
 3. git push 之前先問我
 4. 跨 repo 副作用主動提醒（patterns 改 → viewer/reporter re-sync）
-5. 動手寫程式前先說明在 Cowork 還是 Claude Code
+5. Cowork 不動手改 repo。需要改程式、跑查詢或開院內網站時，產出一段可直接貼給 Claude Code 的指示（見 Modes），不在 Cowork 自己做。
 6. TASK_BRIEF_xxx.md 執行完成後改名加 _done 後綴（變 TASK_BRIEF_xxx_done.md），表示已歸檔；改名動作在最後一個 commit 同一輪做掉。
-7. Notion 的「🛠 開機 SOP (vhyl ↔ vhtt 共用)」page 是 vhtt / vhyl 共用的儀表板入口（URL 在 PROJECT_CONTEXT § 10）。每次 session 開始時讀一次，把 TASK_BRIEF Dashboard 當當前 TODO 來源（優先於翻 docs/task-briefs/ 目錄）。每次有 brief 新增、改名 _done、順序調整、依賴變動，Claude 主動同步 Notion（時序：git push 成功之後才寫 Notion；Notion 寫失敗不擋 push，但要在回應內明示「Notion 沒更到」）。Notion 為單向投影（one-way projection）：狀態一律先改 git 端（檔名 / brief / WORKLOG），Notion 只反映、不作為直接編輯的真相來源；git 與 Notion 不一致時以 git 為 canonical。
+7. Notion 的「🛠 開機 SOP (vhyl ↔ vhtt 共用)」page 是 vhtt / vhyl 共用的儀表板入口（URL 在 PROJECT_CONTEXT § 10）。每次 session 開始時讀一次，把 TASK_BRIEF Dashboard 當當前 TODO 來源（優先於翻 docs/task-briefs/ 目錄）。每次有 brief 新增、改名 _done、順序調整、依賴變動，Claude 主動同步 Notion（時序：git push 成功之後才寫 Notion；push 在 Claude Code 完成，YC 告知或 Cowork 從 GitHub main 確認後才寫；Notion 寫失敗不擋 push，但要在回應內明示「Notion 沒更到」）。Notion 為單向投影（one-way projection）：狀態一律先改 git 端（檔名 / brief / WORKLOG），Notion 只反映、不作為直接編輯的真相來源；git 與 Notion 不一致時以 git 為 canonical。
 
 ## 思考規則（Cowork mode 適用；Coding 規則見各 repo CLAUDE.md § Coding behavior contract）
 
-8. 暴露假設：給結論 / 報告狀態前先說明依據。若依據是 Notion / WORKLOG / Dashboard，session 開始要先跑 § 1.1 環境 sync（git pull 三 repo），不要拿舊 cache 當 ground truth。
+8. 暴露假設：給結論 / 報告狀態前先說明依據。若依據是 Notion / WORKLOG / Dashboard，先以 GitHub main 的現況核對（三個 repo 皆 public，Cowork 直接讀 GitHub，不在本機跑 git）；本機 working tree 是否有未推送的改動，Cowork 看不到，要明說。不要拿舊 cache 當 ground truth。
 9. brief 必含「成功標準」+「測試清單」：TASK_BRIEF.md 沒寫「怎樣算做完」就不算寫完；測試清單要可獨立驗證、且每條對應一個業務行為（不是只「函式有回傳值」這類淺層斷言）。
 10. 跨 session / 跨機 / 跨 repo 任務，每段交付前自我複述當前狀態（已做什麼、已驗證什麼、還剩什麼）。無法清楚複述就停下重述，別硬撐繼續。
 11. 靜默失敗 → 明示。該成功而沒成功的事必須在回應裡直接點出（不限於 Notion 同步；含跳過、降級、跳過驗證、部分完成等）；不確定就先說不確定，預設暴露而非隱藏。
 12. 混淆時詢問，不要猜。任何時刻 Claude 對使用者意圖、SOP 選擇（含 § 12 含糊語）、命名、規則適用範圍等有歧義 → **停下來問**。這條是 catch-all，涵蓋 § 12 含糊語 disambiguate / SOP I pre-flight / 規則 #8（暴露假設）沒明列的所有混淆情境。寧可多一個 confirmation round，不要 silent miss-trigger。
 
-## Modes（分工標準 = 影響範圍 blast radius；同 PROJECT_CONTEXT § 1.5 的 minor 邊界邏輯）
+## Modes（分工標準 = 要不要碰程式、git、院內系統；2026-11-25 YC 裁定，取代原「影響範圍 blast radius」標準）
 
-- Cowork (this app) — 思考、設計、寫 TASK_BRIEF.md；
-  程式修改僅限**小半徑**：單 repo、單檔、單 catalog entry
-  （SOP A/C 的 pattern learning 即屬此類）。
-  commit / push 一律不在 Cowork：改完檔停在 working tree，git 操作歸 YC 或 Claude Code。
-- Claude Code — 從 workspace root 啟動，負責**大半徑**改動：
-  跨 repo、多檔重構、schema 變更、git 操作、跑 sync-patterns
-  （Claude Code 自行 cd 切換）。
-- 半徑判斷有疑義（例：兩條 pattern + 一個 computed 算大算小）→ 規則 #12，先問。
+- Cowork (this app) — 只做三件事：思考與設計、寫 TASK_BRIEF.md、同步 Notion。
+  不改 repo 檔案、不跑 git、不開院內網站（ernode / opdweb）、不跑 HIS 查詢、
+  不要求連接本機資料夾。需要動手時，產出一段可直接貼給 Claude Code 的指示
+  （含目標、要改的檔、成功標準、驗證方式）。
+- Claude Code（院內桌機，從 workspace root 啟動）— 所有執行：
+  改程式（不分大小半徑，含單一 catalog entry）、WORKLOG、git 操作、release、
+  sync-patterns、pattern-learning 的 live-fetch（ernode / opdweb）、
+  中榮資料庫查詢（Claude Code 自行 cd 切換）。
+- 例外：Claude Code 無法使用瀏覽器開院內網站時，live-fetch 暫時回到 Cowork，
+  並在回覆中明示「本次在 Cowork 執行」。此例外待 Claude Code 瀏覽器路徑驗證後檢討。
+- 該在哪邊做有疑義 → 規則 #12，先問。
 
 ## Pattern-learning trigger（live-fetch SOP）
 
-當我訊息符合以下任一格式，自動啟動對應 SOP（不要先問我選哪一條）：
+以下格式的對應 SOP 在 Claude Code 執行。我在 Claude Code 送出時，自動啟動對應 SOP
+（不要先問我選哪一條）；我在 Cowork 送出時，Cowork 不自己跑，改回一段可貼給
+Claude Code 的指示（原訊息＋對應 SOP 名稱＋本次要注意的事）。
 
 - <vhyl|vhtt>/<chartno> <test_name>            → SOP A（新增 pattern）
 - <vhyl|vhtt>/<chartno> <test_name> 沒抓到/missing → SOP F→B/D（偵錯）
@@ -74,7 +79,11 @@ All public on github.com/Yuchunchen.
 inline `refLoM/refHiM/refLoF/refHiF`。session 開頭「im in vhtt/vhyl」carry 整個
 session。細節見 PROJECT_CONTEXT.md § 9 SOP C。
 
-預設：opsid = A123456789；Claude in Chrome 已連線。
+參考值的生效日以 HIS 設定表 `OPDUSR.EXMLIMT` 的 BEGINDATE 為準（經中榮資料庫
+launcher 的 L2 查詢取得，只讀設定、不涉及病人資料），優先於「報告首見日」推定。
+
+預設：opsid = A123456789；Claude in Chrome 已連線（院內網站的「一律允許」由 YC
+在擴充功能設定一次）。
 完整流程細節（步驟、Chrome 自動化技巧、輸出格式）見
 PROJECT_CONTEXT.md § 9（位於 hospital-lab-patterns/PROJECT_CONTEXT.md）。
 
@@ -92,6 +101,10 @@ PROJECT_CONTEXT.md § 9（位於 hospital-lab-patterns/PROJECT_CONTEXT.md）。
 - 「離開 vhyl」/「離開 vhtt」/「換到 vhtt」/「換到 vhyl」/「換機器」 → SOP H（要離開本台機器）
 - 「接續 vhtt」/「接續 vhyl」/「接續上次」/「繼續上次」 → SOP I（新 thread 接續上一段）
 - 「結束 thread」/「結束 session」/「結束對話」/「準備開新 thread」/「準備開新 session」/「這個對話收掉」/「等等要重開對話」 → SOP J（結束本對話 thread，要開新 thread 接續）
+
+SOP G / H / I / J 中需要 git 或改檔的步驟（commit、push、pull、寫 session snapshot 檔）
+在 Claude Code 執行；Cowork 只做其中的 Notion 同步與狀態複述，並列出要交給
+Claude Code 的步驟。
 
 ### 含糊語（不直接動作，Claude 必須先問三選一）
 
@@ -140,6 +153,7 @@ Follow these instructions when working in this project.
 | 2026-05-19(addendum 2) | Session 切換 trigger 改成「明確語 + 含糊語 disambiguate」兩段式:明確語(告一段落 / 換機器 / 接續 / 準備開新 session)直接觸發 SOP G/H/I/J;含糊語(結束 / 收工 / 下次再說 / 先這樣)強制 Claude 先問三選一,避免猜錯。對應 PROJECT_CONTEXT § 12 同步更新。 |
 | 2026-05-19(addendum 3) | 加 Glossary 區明確化 session/thread/對話 互通 vs 階段/段落 vs 機器 三層詞彙;SOP J 重新命名「End thread」(原 End session),觸發語擴成「結束 thread/session/對話」/「準備開新 thread/session」/「這個對話收掉」;新增思考規則 #12「混淆時詢問」作為 catch-all。對應 PROJECT_CONTEXT § 12 Glossary + Trigger 對照表更新。 |
 | 2026-06-04 | Modes 段改寫:分工標準從「思考 vs 實作」改為「影響範圍 blast radius」(小半徑=單 repo/單檔/單 entry 可在 Cowork;大半徑=跨 repo/多檔/schema → Claude Code;git 一律不在 Cowork)。修正文件描述與實踐落差(SOP A pattern learning 本來就在 Cowork 改 catalog)。同邏輯對齊 PROJECT_CONTEXT § 1.5 機器分工。規則 #7 加 Notion 單向投影條款(git 為 canonical)。來源:2026-06-04 Cowork 全程回顧 session。 |
+| 2026-11-25 | 分工規則改版（YC 裁定）:規則 #5 改為「Cowork 不動手改 repo」;規則 #7 加 push 在 Claude Code 完成後才寫 Notion;規則 #8 改為以 GitHub main 核對;Modes 段分工標準由「影響範圍 blast radius」改為「要不要碰程式、git、院內系統」,加 live-fetch 例外;Pattern-learning trigger 改在 Claude Code 啟動,Cowork 只回可貼的指示;加「參考值生效日以 HIS `OPDUSR.EXMLIMT` BEGINDATE 為準」;Session 切換 SOP 的 git／改檔步驟歸 Claude Code。本檔內文 2026-12-02 由 Claude Code 依 YC 提供的 Cowork UI 現行全文補上(11/25 當時未寫入)。UI 現行全文缺「沒開立判定原則(2026-06-24)」一段與結尾「Follow these instructions…」一行,git 正本保留這兩處,是否刪除待 YC 決定。 |
 
 ## 若改了 Cowork UI 的規則
 
