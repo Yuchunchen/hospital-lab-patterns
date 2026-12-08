@@ -118,6 +118,12 @@ const VIEWER_MANIFEST = [
   { id:'AntiHCV' },
   { id:'AntiHCVTiter' },
 
+  // ── Extract-only │ 發炎指標 ────────────────────────────────────────────
+  // CRP（2026-12-09）：住民關注清單個人報告頁 resident.html 以 TEST_MAP id
+  // 'CRP' 取值（固定列，缺測顯示「無結果」）。不給 page/col，門診 A4 printout
+  // 版面不變；section 只是標記。
+  { id:'CRP', section:'發炎指標' },
+
   // ═══════════════════════════════════════════════════════════════════════
   // PAGE 2 — text-block entries (DEXA / endoscopy / sono)
   // ═══════════════════════════════════════════════════════════════════════

@@ -23,12 +23,12 @@ const TODAY = (() => { const d = new Date(); const p = n => (n < 10 ? '0' : '') 
 // ── §10.1 schema layer ──────────────────────────────────────────────────────
 console.log('\n── §10.1 schema layer ' + '─'.repeat(40));
 
-// T1: all 51 migrated in-scope entries validate clean.
+// T1: all 52 in-scope entries validate clean (51 migrated + CRP added 2026-12-09).
 {
   const withRH = catalog.filter(e => e.refHistory);
   let errCount = 0;
   withRH.forEach(e => { errCount += schema.validateEntry(e, {}).length; });
-  assert(withRH.length === 51 && errCount === 0, 'T1: 51 in-scope entries have refHistory and validate clean',
+  assert(withRH.length === 52 && errCount === 0, 'T1: 52 in-scope entries have refHistory and validate clean',
     withRH.length + ' entries, ' + errCount + ' errors');
 }
 

@@ -4,6 +4,25 @@ Chronological log of pattern catalog changes. Newest entries on top.
 
 ---
 
+## 2026-12-09 — 新增 CRP（C 反應蛋白）：玉里 label 與參考值依 HIS 設定，viewer 只取值不排版
+
+- 作者：claude（Claude Code，vhyl；與 YC 共同）
+- 範圍：catalog ＋ viewer-manifest ＋ runtime-snapshot（`dist/patterns.json` 重產）；`scripts/test-refhistory.js` T1 計數 51 → 52
+- 變更：新增
+- 測試 ID：CRP
+- 原因：viewer 1.5.0 的住民個人報告頁 `resident.html`（中榮資料庫專案「住民關注清單」v04）固定列 CRP，沒有值時顯示「無結果」；catalog 沒有 CRP，該列只能顯示「尚未支援」。
+- 內容：
+  - catalog 新增「INFLAMMATION」區與 `CRP`：pattern `(?:^|[^A-Za-z\-])CRP\s*(?:\((?:TT|YL)\))?:\s*([<>]?\s*[\d.]+)`；`orderNameFilter: /^(?!.*(?:lactic|csf)).*/i`；單位 mg/dL、category 發炎指標。
+  - label 依據：HIS `OPDUSR.EXMLIMT.DISPLAYITEMNAME`（RT 顯示名稱）。同表 `FREE PSA(YL)` 的顯示名稱就是 catalog 玉里 label `FREE PSA/PSA RATIO`；旁證：玉里 `Platelet count (YL)` 的顯示名稱 `Lymophocyte` 與 catalog 記錄的台東 ernode label 拼字相同（跨院，只當線索）。玉里 CRP 現行院內碼 `90578610` CRP,LIPASE(YL)（2020-09 起主力）顯示名稱為 `CRP`；舊碼 `90578611` CRP(YL) 顯示名稱空白，比照 AFP(YL)／CEA(YL) 推定印醫令名，故加 `(TT|YL)` 可選後綴。**未以真實 ernode 頁面驗證。**
+  - orderNameFilter：HIS 設定把細項碼 RTCRP 也掛在 `90578613` Lactic Acid(CSF)(YL)（顯示名稱同為 `CRP`、單位 mmol/L），該單會印 `CRP:`，必須排除。
+  - 前綴字元類擋 `hsCRP:`／`hs-CRP:`（玉里高敏 CRP `93311901` 已於 105.3.1 停用、顯示名稱為「停用」），並允許台東 run-on 格式。
+  - refHistory 只有一筆 vhyl：`refLo:0, refHi:0.5, validFrom:'1900-01-01'`。中榮資料庫任務 `vhyl-crp-reflimit-v01`（2026-12-09，L2，只讀 `OPDUSR.EXMLIMT`，不限起迄日）查 RTCRP 全部版本：`90578610` 只有一版（BEGINDATE 20190601、ENDDATE 99991231、0–0.5、原文 `(0-0.5mg/dl)`），`90578611` 只有一版（BEGINDATE 20200721、0–0.500、原文 `(<=0.5 mg/dL)`），沒有更早的設定，故沿 migration base 1900。男女相同、不分年齡。
+  - **台東未查證**：不設 `'*'` refHistory，也不設外層 `refLo`／`refHi`／`lo`／`hi`／`ref`，不以玉里值代替；台東 resolveRef 回 `{null,null}`，只顯示數值、不標高低。台東 label 也未查證。
+  - viewer manifest 加 `{ id:'CRP', section:'發炎指標' }`，放在 extract-only 區、不給 page/col：門診 A4 與 A5 printout 版面不變，只讓 TEST_MAP 有 CRP 供 `resident.html` 取值。reporter manifest 未動（reporter 端是 track-only）。
+- 驗證：`npm run release` 通過（94 catalog · 66 viewer · 15 viewer-A5 · 41 reporter）並重產 `dist/patterns.json`（diff 只有 CRP 兩段與 synced_at）；`npm run test:refhistory` 33 項通過（T1 改為 52 筆）。另以合成片段（非病人資料）在 node 實跑：`正式報告 CRP: 0.35`→0.35、`CRP(YL): 3.80`→3.80、`CRP: <0.10`→`<0.10`、`LIPA: 30CRP: 2.4`→2.4；`hs-CRP: 0.12`、`hsCRP: 0.12` 不抓；orderNameFilter 擋 `Lactic Acid(CSF)(YL)`、放行 `CRP,LIPASE(YL)` 與空醫令名；既有 viewer／catalog 其他 pattern 都不會命中 CRP 行；`dist/patterns.json` 依 pattern-loader reviver 還原後行為相同；`resolveRef('CRP','vhyl',…)` 男女、民國年、2015 年都是 {0,0.5}，`vhtt` 為 {null,null}。
+- 待驗證：(1) 真實 ernode 玉里 CRP 報告的 label（`CRP:` 或 `CRP(YL):`）與值格式；(2) 台東 label 與參考值（另案，需台東 HIS 設定或真報告）；(3) 台東高敏 CRP 是否印成 `CRP:`（若是，單位可能為 mg/L，需加 orderNameFilter）。
+- 影響：改 catalog → viewer 與 reporter 都要重跑 `node sync-patterns.js`；reporter 只是多一個 track-only 項目，畫面不變。push 後 OPD viewer 24 小時內經 `dist/patterns.json` 拿到 CRP，但 CRP 不在 printout 版面，門診看不到變化；`resident.html` 可在 viewer sync 前就由 runtime snapshot 取得 CRP。**本機 commit，未 push**（公開 repo，push 前給 YC 看差異）。
+
 ## 2026-12-02 — 分工例外：HIS 設定表查詢可在 Cowork 執行（並補齊 11/25 分工改版的文件）
 
 - 作者：claude（Claude Code，vhyl；依 Cowork 2026-12-02 的 `TASK_BRIEF_cowork_his_setting_query_rule`，YC 同日裁定）
